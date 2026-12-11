@@ -4,7 +4,10 @@ export interface Props {
 	description?: string;
 }
 
-const { title = "Alex - Desarrollador Full Stack", description = "Portfolio personal de Alex - Desarrollador Full Stack especializado en tecnologías web modernas" } = Astro.props;
+const {
+	title = "Alejandro Rodríguez Mera · Desarrollador Full Stack",
+	description = "Portfolio de Alejandro Rodríguez Mera, desarrollador Full Stack en Sanlúcar de Barrameda (Cádiz). Webs y aplicaciones con Astro, React, Flutter y Supabase.",
+} = Astro.props;
 ---
 
 <!doctype html>
@@ -15,12 +18,14 @@ const { title = "Alex - Desarrollador Full Stack", description = "Portfolio pers
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="generator" content={Astro.generator} />
 		<meta name="description" content={description} />
-		<meta name="author" content="Alex" />
+		<meta name="author" content="Alejandro Rodríguez Mera" />
+		<meta name="theme-color" content="#2563eb" />
 		
 		<!-- Open Graph / Facebook -->
 		<meta property="og:type" content="website" />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
+		<meta property="og:locale" content="es_ES" />
 		
 		<!-- Twitter -->
 		<meta property="twitter:card" content="summary_large_image" />
@@ -35,7 +40,25 @@ const { title = "Alex - Desarrollador Full Stack", description = "Portfolio pers
 		<title>{title}</title>
 	</head>
 	<body>
+		<a href="#sobre-mi" class="skip-link">Saltar al contenido</a>
 		<slot />
+		<script>
+			// Aparición suave de las secciones al hacer scroll
+			const elementos = document.querySelectorAll('.reveal');
+			if ('IntersectionObserver' in window) {
+				const observer = new IntersectionObserver((entradas) => {
+					for (const e of entradas) {
+						if (e.isIntersecting) {
+							e.target.classList.add('visible');
+							observer.unobserve(e.target);
+						}
+					}
+				}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+				elementos.forEach((el) => observer.observe(el));
+			} else {
+				elementos.forEach((el) => el.classList.add('visible'));
+			}
+		</script>
 	</body>
 </html>
 
@@ -92,6 +115,79 @@ const { title = "Alex - Desarrollador Full Stack", description = "Portfolio pers
 
 	html {
 		scroll-behavior: smooth;
+		scroll-padding-top: 72px; /* para que la barra fija no tape los títulos */
+	}
+
+	::selection {
+		background: rgba(37, 99, 235, 0.18);
+	}
+
+	:focus-visible {
+		outline: 3px solid var(--color-primary);
+		outline-offset: 3px;
+		border-radius: 4px;
+	}
+
+	.skip-link {
+		position: absolute;
+		left: 1rem;
+		top: -100px;
+		z-index: 2000;
+		background: var(--color-primary);
+		color: white;
+		padding: 0.5rem 1rem;
+		border-radius: var(--radius-md);
+	}
+
+	.skip-link:focus {
+		top: 1rem;
+		color: white;
+	}
+
+	/* Títulos de sección (comunes a todas las secciones) */
+	.section-title {
+		text-align: center;
+		margin-bottom: var(--space-xl);
+		position: relative;
+		padding-bottom: var(--space-md);
+	}
+
+	.section-title::after {
+		content: '';
+		position: absolute;
+		bottom: 0;
+		left: 50%;
+		transform: translateX(-50%);
+		width: 60px;
+		height: 4px;
+		background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+		border-radius: 2px;
+	}
+
+	.section-subtitle {
+		text-align: center;
+		color: var(--color-text-secondary);
+		font-size: 1.125rem;
+		max-width: 600px;
+		margin: 0 auto var(--space-3xl);
+	}
+
+	/* Animación de aparición */
+	.reveal {
+		opacity: 0;
+		transform: translateY(24px);
+		transition: opacity 0.7s ease, transform 0.7s ease;
+	}
+
+	.reveal.visible {
+		opacity: 1;
+		transform: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html { scroll-behavior: auto; }
+		.reveal { opacity: 1; transform: none; transition: none; }
+		*, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
 	}
 
 	body {

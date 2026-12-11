@@ -4,9 +4,10 @@
 
 <section id="sobre-mi" class="about section">
 	<div class="container">
+		<h2 class="section-title reveal">Sobre Mí</h2>
 		<div class="about-content">
-			<div class="about-text">
-				<h2 class="section-title">Sobre Mí</h2>
+			<div class="about-text reveal">
+				<h3>Quién soy</h3>
 				<div class="about-description">
 					<p>
 						Soy un desarrollador FullStack apasionado por la tecnología y la creación de soluciones digitales innovadoras. 
@@ -23,7 +24,7 @@
 				
 			</div>
 			
-			<div class="skills-container">
+			<div class="skills-container reveal">
 				<h3>Tecnologías y Herramientas</h3>
 				<div class="skills-grid">
 					<div class="skill-category">
@@ -61,6 +62,7 @@
 						<div class="skills-list">
 							<span class="skill-tag">Git</span>
 							<span class="skill-tag">GitHub</span>
+							<span class="skill-tag">Vercel</span>
 							<span class="skill-tag">VS Code</span>
 						</div>
 					</div>
@@ -71,10 +73,10 @@
 		<div class="experience-timeline">
 			<h3>Experiencia</h3>
 			<div class="timeline">
-				<div class="timeline-item">
+				<div class="timeline-item reveal">
 					<div class="timeline-dot"></div>
 					<div class="timeline-content">
-						<div class="timeline-date">2025 - 2025</div>
+						<div class="timeline-date">2025</div>
 						<h4>Desarrollador Frontend Solutia (Prácticas)</h4>
 						<p>
 							Creación de interfaces de usuario intuitivas y responsivas, 
@@ -84,7 +86,7 @@
 					</div>
 				</div>
 				
-				<div class="timeline-item">
+				<div class="timeline-item reveal">
 					<div class="timeline-dot"></div>
 					<div class="timeline-content">
 						<div class="timeline-date">2024 - 2025</div>
@@ -105,24 +107,6 @@
 		background: var(--color-bg-secondary);
 	}
 
-	.section-title {
-		text-align: center;
-		margin-bottom: var(--space-3xl);
-		position: relative;
-	}
-
-	.section-title::after {
-		content: '';
-		position: absolute;
-		bottom: -10px;
-		left: 50%;
-		transform: translateX(-50%);
-		width: 60px;
-		height: 4px;
-		background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-		border-radius: 2px;
-	}
-
 	.about-content {
 		display: grid;
 		grid-template-columns: 1fr 1fr;
@@ -136,40 +120,7 @@
 		margin-bottom: var(--space-lg);
 	}
 
-	.stats {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: var(--space-lg);
-		margin-top: var(--space-xl);
-	}
-
-	.stat-item {
-		text-align: center;
-		padding: var(--space-lg);
-		background: white;
-		border-radius: var(--radius-lg);
-		box-shadow: var(--shadow-sm);
-		transition: all var(--transition-fast);
-	}
-
-	.stat-item:hover {
-		transform: translateY(-5px);
-		box-shadow: var(--shadow-md);
-	}
-
-	.stat-number {
-		font-size: 2.5rem;
-		font-weight: 700;
-		color: var(--color-primary);
-		margin-bottom: var(--space-sm);
-	}
-
-	.stat-label {
-		color: var(--color-text-secondary);
-		font-size: 0.9rem;
-		font-weight: 500;
-	}
-
+	.about-text h3,
 	.skills-container h3 {
 		margin-bottom: var(--space-xl);
 		color: var(--color-text-primary);
@@ -316,10 +267,6 @@
 			gap: var(--space-2xl);
 		}
 
-		.stats {
-			grid-template-columns: 1fr;
-			gap: var(--space-md);
-		}
 
 		.timeline::before {
 			left: 20px;
@@ -344,9 +291,6 @@
 	}
 
 	@media (max-width: 480px) {
-		.stat-number {
-			font-size: 2rem;
-		}
 
 		.skill-tag {
 			font-size: 0.8rem;

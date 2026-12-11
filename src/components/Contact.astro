@@ -4,8 +4,8 @@
 
 <section id="contacto" class="contact section">
 	<div class="container">
-		<h2 class="section-title">Hablemos</h2>
-		<p class="section-subtitle">
+		<h2 class="section-title reveal">Hablemos</h2>
+		<p class="section-subtitle reveal">
 			¿Tienes un proyecto en mente? Me encantaría escuchar tus ideas y colaborar contigo.
 		</p>
 		
@@ -34,7 +34,7 @@
 						</div>
 						<div class="contact-details">
 							<h4>Teléfono</h4>
-							<a href="tel:+34 645 14 37 48">+34 645 14 37 48</a>
+							<a href="tel:+34645143748">+34 645 14 37 48</a>
 						</div>
 					</div>
 					
@@ -78,11 +78,11 @@
 				<div class="form-row">
 					<div class="form-group">
 						<label for="name">Nombre</label>
-						<input type="text" id="name" name="name" required>
+						<input type="text" id="name" name="name" autocomplete="name" required>
 					</div>
 					<div class="form-group">
 						<label for="email">Email</label>
-						<input type="email" id="email" name="_replyto" required>
+						<input type="email" id="email" name="email" autocomplete="email" required>
 					</div>
 				</div>
 				<div class="form-group">
@@ -93,10 +93,11 @@
 					<label for="message">Mensaje</label>
 					<textarea id="message" name="message" rows="6" required></textarea>
 				</div>
-				<input type="hidden" name="_next" value="https://tu-portfolio.com/gracias">
+				<input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 				<button type="submit" class="btn btn-primary btn-submit">
 					<span class="btn-text">Enviar mensaje</span>
 				</button>
+				<p class="form-status" role="status" aria-live="polite"></p>
 			</form>
 		</div>
 	</div>
@@ -321,3 +322,67 @@
 		}
 	}
 </style>
+
+<style>
+	.hp {
+		position: absolute;
+		left: -9999px;
+		width: 1px;
+		height: 1px;
+		opacity: 0;
+	}
+
+	.form-status {
+		margin: var(--space-md) 0 0;
+		font-weight: 500;
+		min-height: 1.5em;
+	}
+
+	.form-status.ok {
+		color: #047857;
+	}
+
+	.form-status.error {
+		color: #b91c1c;
+	}
+
+	.btn-submit[disabled] {
+		opacity: 0.7;
+		cursor: wait;
+		transform: none;
+	}
+</style>
+
+<script>
+	// Envía el formulario sin salir de la página y muestra el resultado
+	const form = document.getElementById('contactForm') as HTMLFormElement | null;
+	const estado = form?.querySelector<HTMLParagraphElement>('.form-status');
+	const boton = form?.querySelector<HTMLButtonElement>('.btn-submit');
+	const textoBoton = boton?.querySelector<HTMLSpanElement>('.btn-text');
+
+	form?.addEventListener('submit', async (e) => {
+		e.preventDefault();
+		if (!estado || !boton || !textoBoton) return;
+		boton.disabled = true;
+		textoBoton.textContent = 'Enviando…';
+		estado.className = 'form-status';
+		estado.textContent = '';
+		try {
+			const res = await fetch(form.action, {
+				method: 'POST',
+				body: new FormData(form),
+				headers: { Accept: 'application/json' },
+			});
+			if (!res.ok) throw new Error(String(res.status));
+			form.reset();
+			estado.classList.add('ok');
+			estado.textContent = '¡Gracias! He recibido tu mensaje y te responderé lo antes posible.';
+		} catch {
+			estado.classList.add('error');
+			estado.textContent = 'No se pudo enviar el mensaje. Inténtalo de nuevo o escríbeme a alexrmera4@gmail.com.';
+		} finally {
+			boton.disabled = false;
+			textoBoton.textContent = 'Enviar mensaje';
+		}
+	});
+</script>

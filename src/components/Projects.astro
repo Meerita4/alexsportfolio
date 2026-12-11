@@ -1,223 +1,135 @@
 ---
+interface Proyecto {
+	titulo: string;
+	resumen: string;
+	descripcion: string;
+	tecnologias: string[];
+	imagen?: string;
+	alt?: string;
+	web?: string;
+	github?: string;
+	destacado?: boolean;
+	estado?: string;
+}
 
+const proyectos: Proyecto[] = [
+	{
+		titulo: 'Hermandad de Santa Ángela',
+		resumen: 'Web oficial y panel de gestión',
+		descripcion:
+			'Web oficial de la Hermandad Sacramental de Santa Ángela (Sanlúcar de Barrameda): noticias, cultos, titulares e historia, con imágenes optimizadas y SEO. Incluye un panel privado de administración con Supabase para gestionar hermanos, cuotas y la organización de la cofradía, con roles de usuario, seguridad a nivel de fila (RLS) y verificación en dos pasos.',
+		tecnologias: ['Astro', 'TypeScript', 'Supabase', 'PostgreSQL', 'Vercel'],
+		imagen: '/images/projects/hermandad.webp',
+		alt: 'Página de inicio de la web de la Hermandad de Santa Ángela',
+		web: 'https://www.hermandaddesantaangela.com',
+		github: 'https://github.com/Meerita4/hermandad',
+		destacado: true,
+	},
+	{
+		titulo: 'MediControl',
+		resumen: 'Gestión inteligente de medicamentos',
+		descripcion:
+			'Aplicación para la gestión de medicamentos que permite llevar un control de la medicación, recibir recordatorios de toma y consultar información sobre interacciones y efectos secundarios.',
+		tecnologias: ['Dart', 'Flutter', 'Supabase'],
+		imagen: '/images/projects/medicontrol.webp',
+		alt: 'MediControl - Aplicación de gestión de medicamentos',
+		github: 'https://github.com/Meerita4/medicontrol',
+	},
+	{
+		titulo: '541Top',
+		resumen: 'Web de entrenamiento de vela',
+		descripcion:
+			'Web dedicada al entrenamiento profesional de vela deportiva, enfocada en las clases Optimist e ILCA. Ayuda a regatistas a mejorar su rendimiento con programas de tecnificación, entrenamientos y asistencia en competiciones.',
+		tecnologias: ['Astro', 'TypeScript', 'Markdown', 'CSS3'],
+		imagen: '/images/projects/541top.webp',
+		alt: '541Top - Sitio web de entrenamiento de vela',
+		web: 'https://www.541top.com/',
+		github: 'https://github.com/Meerita4/541Top',
+	},
+	{
+		titulo: 'GymApp',
+		resumen: 'Seguimiento de entrenamientos',
+		descripcion:
+			'Aplicación móvil para el seguimiento de entrenamientos, creación de rutinas personalizadas, monitoreo del progreso físico y estadísticas detalladas de rendimiento.',
+		tecnologias: ['TypeScript', 'React Native', 'Expo', 'SQLite'],
+		github: 'https://github.com/Meerita4/AppEjercicios',
+		estado: 'En desarrollo',
+	},
+	{
+		titulo: 'Portfolio',
+		resumen: 'Sitio web personal',
+		descripcion:
+			'Este mismo portfolio: responsive, rápido y accesible, con animaciones suaves, imágenes optimizadas y formulario de contacto funcional.',
+		tecnologias: ['Astro', 'TypeScript', 'CSS3', 'Vercel'],
+		imagen: '/images/projects/portfolio.webp',
+		alt: 'Captura del portfolio personal de Alejandro',
+		github: 'https://github.com/Meerita4/alexsportfolio',
+	},
+];
 ---
 
 <section id="proyectos" class="projects section">
 	<div class="container">
-		<h2 class="section-title">Mis Proyectos</h2>
-		<p class="section-subtitle">
+		<h2 class="section-title reveal">Mis Proyectos</h2>
+		<p class="section-subtitle reveal">
 			Una selección de trabajos que demuestran mis habilidades y experiencia en desarrollo web y aplicaciones multiplataforma
 		</p>
-		
+
 		<div class="projects-grid">
-			<div class="project-card featured">
-				<div class="project-image">
-					<img 
-						src="/images/projects/medicontrol.jpg" 
-						alt="MediControl - Aplicación de gestión de medicamentos"
-						class="project-img"
-						loading="lazy"
-						onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-					/>
-					<div class="image-fallback" style="display: none;">
-						<div class="fallback-content">
-							<svg width="80" height="80" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-								<path d="M19 3H5C3.89543 3 3 3.89543 3 5V19C3 20.1046 3.89543 21 5 21H19C20.1046 21 21 20.1046 21 19V5C21 3.89543 20.1046 3 19 3Z" stroke="currentColor" stroke-width="2"/>
-								<circle cx="9" cy="9" r="2" stroke="currentColor" stroke-width="2"/>
-								<path d="M21 15L16 10L5 21" stroke="currentColor" stroke-width="2"/>
-							</svg>
-							<p>MediControl</p>
+			{proyectos.map((p) => (
+				<article class:list={['project-card', 'reveal', { featured: p.destacado }]}>
+					<div class="project-image">
+						{p.imagen ? (
+							<img src={p.imagen} alt={p.alt ?? p.titulo} class="project-img" loading="lazy" decoding="async" />
+						) : (
+							<div class="image-placeholder" aria-hidden="true">
+								<svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+									<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+								</svg>
+								<span>{p.titulo}</span>
+							</div>
+						)}
+					</div>
+					<div class="project-content">
+						<div class="project-header">
+							<h3>{p.titulo}</h3>
+							{p.destacado && <span class="project-featured-badge">Destacado</span>}
+							{p.estado && <span class="project-status-badge in-progress">{p.estado}</span>}
+						</div>
+						<p class="project-kicker">{p.resumen}</p>
+						<p class="project-description">{p.descripcion}</p>
+						<ul class="project-tech" aria-label="Tecnologías">
+							{p.tecnologias.map((t) => <li class="tech-tag">{t}</li>)}
+						</ul>
+						<div class="project-links">
+							{p.web && (
+								<a href={p.web} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+									<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+										<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+										<polyline points="15,3 21,3 21,9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+										<line x1="10" y1="14" x2="21" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+									</svg>
+									Ver sitio
+								</a>
+							)}
+							{p.github && (
+								<a href={p.github} target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+									<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+										<path d="M9 19C4 20.5 4 16.5 2 16M22 16C22 16 20 20.5 15 19C15 19 15 18 15 17V14.5C15 13.5 15 13 14 13H12.5C10.5 13 9.5 11.5 9.5 10.5V9C9.5 7.5 10.5 6 12.5 6H14C15 6 15 6.5 15 7.5V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+									</svg>
+									Código
+								</a>
+							)}
 						</div>
 					</div>
-					<div class="project-overlay">
-						<div class="overlay-content">
-							<h4>MediControl</h4>
-							<p>Gestión inteligente de medicamentos</p>
-						</div>
-					</div>
-				</div>
-				<div class="project-content">
-					<div class="project-header">
-						<h3>MediControl</h3>
-						<span class="project-featured-badge">Destacado</span>
-					</div>
-					<p class="project-description">
-						Aplicación para la gestión de medicamentos que permite a los usuarios llevar un control de sus medicamentos, 
-						recibir recordatorios de toma y consultar información sobre interacciones y efectos secundarios.
-					</p>
-					<div class="project-tech">
-						<span class="tech-tag">Dart</span>
-						<span class="tech-tag">Flutter</span>
-						<span class="tech-tag">Supabase</span>
-					</div>
-					<div class="project-links">		
-						<a href="https://github.com/Meerita4/medicontrol" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
-							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-								<path d="M9 19C4 20.5 4 16.5 2 16M22 16C22 16 20 20.5 15 19C15 19 15 18 15 17V14.5C15 13.5 15 13 14 13H12.5C10.5 13 9.5 11.5 9.5 10.5V9C9.5 7.5 10.5 6 12.5 6H14C15 6 15 6.5 15 7.5V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-							</svg>
-							GitHub
-						</a>
-					</div>
-				</div>
-			</div>
-
-			<div class="project-card">
-				<div class="project-image">
-					<img 
-						src="/images/projects/dashboard-analytics.jpg"
-						alt="GymApp - App de seguimiento de entrenamientos"
-						class="project-img"
-						loading="lazy"
-						onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-					/>
-					<div class="image-fallback" style="display: none;">
-						<div class="fallback-content">
-							<svg width="80" height="80" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-								<rect x="3" y="4" width="18" height="12" rx="2" stroke="currentColor" stroke-width="2"/>
-								<circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/>
-								<path d="M21 15L16 10L5 21" stroke="currentColor" stroke-width="2"/>
-							</svg>
-							<p>GymApp</p>
-						</div>
-					</div>
-					<div class="project-overlay">
-						<div class="overlay-content">
-							<h4>GymApp</h4>
-							<p>Seguimiento de entrenamientos</p>
-						</div>
-					</div>
-				</div>
-				<div class="project-content">
-					<div class="project-header">
-						<h3>GymApp</h3>
-						<span class="project-status-badge in-progress">En Desarrollo</span>
-					</div>
-					<p class="project-description">
-						Aplicación móvil para el seguimiento de entrenamientos, creación de rutinas personalizadas, 
-						monitoreo de progreso físico y estadísticas detalladas de rendimiento.
-					</p>
-					<div class="project-tech">
-						<span class="tech-tag">TypeScript</span>
-						<span class="tech-tag">React Native</span>
-						<span class="tech-tag">Expo</span>
-						<span class="tech-tag">SQLite</span>
-					</div>
-					<div class="project-links">
-						<a href="https://github.com/Meerita4/AppEjercicios" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
-							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-								<path d="M9 19C4 20.5 4 16.5 2 16M22 16C22 16 20 20.5 15 19C15 19 15 18 15 17V14.5C15 13.5 15 13 14 13H12.5C10.5 13 9.5 11.5 9.5 10.5V9C9.5 7.5 10.5 6 12.5 6H14C15 6 15 6.5 15 7.5V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-							</svg>
-							GitHub
-						</a>
-					</div>
-				</div>
-			</div>
-
-			
-
-			<div class="project-card">
-				<div class="project-image">
-					<img 
-						src="/images/projects/portfolio.png" 
-						alt="Portfolio Website - Sitio web personal"
-						class="project-img"
-						loading="lazy"
-					/>
-					<div class="project-overlay">
-						<div class="overlay-content">
-							<h4>Portfolio Web</h4>
-							<p>Sitio web personal moderno</p>
-						</div>
-					</div>
-				</div>
-				<div class="project-content">
-					<div class="project-header">
-						<h3>Portfolio</h3>
-					</div>
-					<p class="project-description">
-						Sitio web portfolio responsivo y moderno con animaciones suaves, optimización SEO y 
-						rendimiento excepcional. Construido con las últimas tecnologías web.
-					</p>
-					<div class="project-tech">
-						<span class="tech-tag">Astro</span>
-						<span class="tech-tag">TypeScript</span>
-						<span class="tech-tag">CSS3</span>
-						<span class="tech-tag">Vercel</span>
-					</div>
-					<div class="project-links">
-						<a href="https://github.com/Meerita4/alexsportfolio" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
-							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-								<path d="M9 19C4 20.5 4 16.5 2 16M22 16C22 16 20 20.5 15 19C15 19 15 18 15 17V14.5C15 13.5 15 13 14 13H12.5C10.5 13 9.5 11.5 9.5 10.5V9C9.5 7.5 10.5 6 12.5 6H14C15 6 15 6.5 15 7.5V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-							</svg>
-							GitHub
-						</a>
-					</div>
-				</div>
-			</div>
-
-			<div class="project-card">
-				<div class="project-image">
-					<img 
-						src="/images/541top.png" 
-						alt="541Top - Sitio web de entrenamiento de vela"
-						class="project-img"
-						loading="lazy"
-						onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-					/>
-					<div class="image-fallback" style="display: none;">
-						<div class="fallback-content">
-							<svg width="80" height="80" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-								<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-								<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-							</svg>
-							<p>541Top</p>
-						</div>
-					</div>
-					<div class="project-overlay">
-						<div class="overlay-content">
-							<h4>541Top</h4>
-							<p>Sitio web estático con Astro</p>
-						</div>
-					</div>
-				</div>
-				<div class="project-content">
-					<div class="project-header">
-						<h3>541Top</h3>
-					</div>
-					<p class="project-description">
-						Web construida con Astro, sitio dedicado al entrenamiento profesional de vela deportiva, especialmente enfocado en las clases Optimist e ILCA. Su objetivo principal es ayudar a regatistas a mejorar su rendimiento mediante programas de tecnificación, entrenamientos especializados y asistencia en competiciones
-						
-					</p>
-					<div class="project-tech">
-						<span class="tech-tag">Astro</span>
-						<span class="tech-tag">TypeScript</span>
-						<span class="tech-tag">Markdown</span>
-						<span class="tech-tag">CSS3</span>
-					</div>
-					<div class="project-links">
-						<a href="https://www.541top.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
-							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-								<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-								<polyline points="15,3 21,3 21,9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-								<line x1="10" y1="14" x2="21" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-							</svg>
-							Ver Sitio
-						</a>
-						<a href="https://github.com/Meerita4/541Top" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
-							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-								<path d="M9 19C4 20.5 4 16.5 2 16M22 16C22 16 20 20.5 15 19C15 19 15 18 15 17V14.5C15 13.5 15 13 14 13H12.5C10.5 13 9.5 11.5 9.5 10.5V9C9.5 7.5 10.5 6 12.5 6H14C15 6 15 6.5 15 7.5V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-							</svg>
-							GitHub
-						</a>
-					</div>
-				</div>
-			</div>
+				</article>
+			))}
 		</div>
 
 		<div class="view-all-projects">
 			<a href="https://github.com/Meerita4" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-				Ver todos los proyectos
-				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+				Ver todos los proyectos en GitHub
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 					<path d="M7 17L17 7M17 7H7M17 7V17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 				</svg>
 			</a>
@@ -230,13 +142,7 @@
 		background: var(--color-bg-primary);
 	}
 
-	.section-subtitle {
-		text-align: center;
-		color: var(--color-text-secondary);
-		font-size: 1.125rem;
-		max-width: 600px;
-		margin: 0 auto var(--space-3xl);
-	}
+
 
 	.projects-grid {
 		display: grid;
@@ -271,7 +177,7 @@
 		grid-column: span 12;
 		display: grid;
 		grid-template-columns: 1fr 1fr;
-		align-items: center;
+		align-items: stretch;
 		margin-bottom: var(--space-lg);
 	}
 
@@ -299,7 +205,9 @@
 
 	/* Específico para MediControl - se ajusta perfectamente a la card */
 	.project-card.featured .project-img {
-		height: 300px;
+		height: 100%;
+		min-height: 340px;
+		object-position: top center;
 		object-fit: cover;
 		object-position: center;
 	}
@@ -310,103 +218,47 @@
 	}
 
 	/* Fallback para imágenes que no cargan */
-	.image-fallback {
-		position: absolute;
-		top: 0;
-		left: 0;
-		width: 100%;
-		height: 100%;
-		background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		color: #64748b;
-	}
 
-	.fallback-content {
-		text-align: center;
-	}
 
-	.fallback-content svg {
-		color: #94a3b8;
-		margin-bottom: var(--space-sm);
-	}
 
-	.fallback-content p {
-		margin: 0;
-		font-weight: 500;
-		font-size: 0.9rem;
-	}
 
-	.project-overlay {
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0;
-		background: linear-gradient(
-			135deg, 
-			rgba(37, 99, 235, 0.85) 0%, 
-			rgba(245, 158, 11, 0.85) 100%
-		);
-		backdrop-filter: blur(4px);
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		opacity: 0;
-		visibility: hidden;
-		transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-	}
 
-	.project-card:hover .project-overlay {
-		opacity: 1;
-		visibility: visible;
-	}
 
-	.overlay-content {
-		text-align: center;
-		color: black;
-		transform: translateY(20px) scale(0.95);
-		transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-		padding: var(--space-lg);
-	}
 
-	.project-card:hover .overlay-content {
-		transform: translateY(0) scale(1);
-	}
 
-	.overlay-content h4 {
-		font-size: 1.5rem;
-		margin: 0 0 var(--space-sm) 0;
-		font-weight: 700;
-		text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-	}
 
-	.overlay-content p {
-		font-size: 1rem;
-		margin: 0;
-		opacity: 0.95;
-		font-weight: 500;
-		text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
-	}
+
+
+
+
+
+
+
+
+
+
 
 	.image-placeholder {
 		width: 100%;
 		height: 250px;
 		display: flex;
+		flex-direction: column;
+		gap: var(--space-sm);
 		align-items: center;
 		justify-content: center;
+		color: white;
+		font-weight: 600;
+		font-size: 1.25rem;
+		background:
+			radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.18), transparent 45%),
+			linear-gradient(135deg, var(--color-primary), var(--color-secondary));
 	}
 
 	.project-card.featured .image-placeholder {
 		height: 300px;
 	}
 
-	.image-placeholder svg {
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-	}
+
 
 	.project-content {
 		padding: var(--space-xl);
@@ -447,6 +299,33 @@
 	.project-status-badge.in-progress {
 		background: linear-gradient(135deg, #f59e0b, #d97706);
 		color: white;
+	}
+
+	.project-kicker {
+		color: var(--color-primary);
+		font-weight: 600;
+		font-size: 0.95rem;
+		margin-bottom: var(--space-sm);
+	}
+
+	.project-card {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.project-content {
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+	}
+
+	.project-links {
+		margin-top: auto;
+	}
+
+	.project-tech {
+		list-style: none;
+		padding: 0;
 	}
 
 	.project-description {
@@ -494,6 +373,11 @@
 
 		.project-card.featured .project-image {
 			border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+		}
+
+		.project-card.featured .project-img {
+			height: 320px;
+			min-height: 0;
 		}
 
 		.project-card {
@@ -544,13 +428,7 @@
 			justify-content: center;
 		}
 
-		.overlay-content h4 {
-			font-size: 1.25rem;
-		}
 
-		.overlay-content p {
-			font-size: 0.9rem;
-		}
 
 		.project-card:hover .project-img {
 			transform: scale(1.02);
@@ -586,17 +464,8 @@
 			object-position: center;
 		}
 
-		.overlay-content h4 {
-			font-size: 1.125rem;
-		}
 
-		.overlay-content p {
-			font-size: 0.85rem;
-		}
 
-		.overlay-content {
-			padding: var(--space-md);
-		}
 	}
 
 	/* Optimizaciones para diferentes densidades de píxeles */
@@ -612,12 +481,7 @@
 			transform: none;
 		}
 
-		.project-overlay,
-		.overlay-content {
-			transition: none;
-		}
-
-		.project-card:hover .overlay-content {
+		.project-card:hover {
 			transform: none;
 		}
 	}

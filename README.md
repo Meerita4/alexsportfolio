@@ -1,46 +1,26 @@
-# Astro Starter Kit: Basics
+# Portfolio · Alejandro Rodríguez Mera
 
-```sh
-npm create astro@latest -- --template basics
-```
+Portfolio personal de desarrollador Full Stack, hecho con [Astro](https://astro.build).
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Secciones
 
-## 🚀 Project Structure
+- **Inicio**: presentación y enlaces a GitHub, LinkedIn y email.
+- **Sobre mí**: tecnologías y experiencia.
+- **Proyectos**: se definen en la lista `proyectos` de `src/components/Projects.astro`.
+- **Contacto**: formulario que envía a Formspree sin salir de la página.
 
-Inside of your Astro project, you'll see the following folders and files:
+## Añadir un proyecto
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
-```
+1. Guarda una captura en `public/images/projects/` (mejor en `.webp`, unos 1200 px de ancho).
+2. Añade un objeto a la lista `proyectos` en `src/components/Projects.astro`
+   (`titulo`, `resumen`, `descripcion`, `tecnologias`, `imagen`, `web`, `github`).
+   Pon `destacado: true` para que ocupe todo el ancho.
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+## Comandos
 
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+| Comando           | Acción                                   |
+| :---------------- | :--------------------------------------- |
+| `npm install`     | Instala las dependencias                 |
+| `npm run dev`     | Servidor local en `localhost:4321`       |
+| `npm run build`   | Genera la web en `./dist/`               |
+| `npm run preview` | Previsualiza la versión generada         |
