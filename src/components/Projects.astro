@@ -1,78 +1,16 @@
 ---
-interface Proyecto {
-	titulo: string;
-	resumen: string;
-	descripcion: string;
-	tecnologias: string[];
-	imagen?: string;
-	alt?: string;
-	web?: string;
-	github?: string;
-	destacado?: boolean;
-	estado?: string;
-}
+import { getIdioma, textos } from '../i18n/ui';
+import { proyectos } from '../i18n/proyectos';
 
-const proyectos: Proyecto[] = [
-	{
-		titulo: 'Hermandad de Santa Ángela',
-		resumen: 'Web oficial y panel de gestión',
-		descripcion:
-			'Web oficial de la Hermandad Sacramental de Santa Ángela (Sanlúcar de Barrameda): noticias, cultos, titulares e historia, con imágenes optimizadas y SEO. Incluye un panel privado de administración con Supabase para gestionar hermanos, cuotas y la organización de la cofradía, con roles de usuario, seguridad a nivel de fila (RLS) y verificación en dos pasos.',
-		tecnologias: ['Astro', 'TypeScript', 'Supabase', 'PostgreSQL', 'Vercel'],
-		imagen: '/images/projects/hermandad.webp',
-		alt: 'Página de inicio de la web de la Hermandad de Santa Ángela',
-		web: 'https://www.hermandaddesantaangela.com',
-		github: 'https://github.com/Meerita4/hermandad',
-		destacado: true,
-	},
-	{
-		titulo: 'MediControl',
-		resumen: 'Gestión inteligente de medicamentos',
-		descripcion:
-			'Aplicación para la gestión de medicamentos que permite llevar un control de la medicación, recibir recordatorios de toma y consultar información sobre interacciones y efectos secundarios.',
-		tecnologias: ['Dart', 'Flutter', 'Supabase'],
-		imagen: '/images/projects/medicontrol.webp',
-		alt: 'MediControl - Aplicación de gestión de medicamentos',
-		github: 'https://github.com/Meerita4/medicontrol',
-	},
-	{
-		titulo: '541Top',
-		resumen: 'Web de entrenamiento de vela',
-		descripcion:
-			'Web dedicada al entrenamiento profesional de vela deportiva, enfocada en las clases Optimist e ILCA. Ayuda a regatistas a mejorar su rendimiento con programas de tecnificación, entrenamientos y asistencia en competiciones.',
-		tecnologias: ['Astro', 'TypeScript', 'Markdown', 'CSS3'],
-		imagen: '/images/projects/541top.webp',
-		alt: '541Top - Sitio web de entrenamiento de vela',
-		web: 'https://www.541top.com/',
-		github: 'https://github.com/Meerita4/541Top',
-	},
-	{
-		titulo: 'GymApp',
-		resumen: 'Seguimiento de entrenamientos',
-		descripcion:
-			'Aplicación móvil para el seguimiento de entrenamientos, creación de rutinas personalizadas, monitoreo del progreso físico y estadísticas detalladas de rendimiento.',
-		tecnologias: ['TypeScript', 'React Native', 'Expo', 'SQLite'],
-		github: 'https://github.com/Meerita4/AppEjercicios',
-		estado: 'En desarrollo',
-	},
-	{
-		titulo: 'Portfolio',
-		resumen: 'Sitio web personal',
-		descripcion:
-			'Este mismo portfolio: responsive, rápido y accesible, con animaciones suaves, imágenes optimizadas y formulario de contacto funcional.',
-		tecnologias: ['Astro', 'TypeScript', 'CSS3', 'Vercel'],
-		imagen: '/images/projects/portfolio.webp',
-		alt: 'Captura del portfolio personal de Alejandro',
-		github: 'https://github.com/Meerita4/alexsportfolio',
-	},
-];
+const idioma = getIdioma(Astro.currentLocale);
+const t = textos[idioma].proyectos;
 ---
 
 <section id="proyectos" class="projects section">
 	<div class="container">
-		<h2 class="section-title reveal">Mis Proyectos</h2>
+		<h2 class="section-title reveal">{t.titulo}</h2>
 		<p class="section-subtitle reveal">
-			Una selección de trabajos que demuestran mis habilidades y experiencia en desarrollo web y aplicaciones multiplataforma
+			{t.subtitulo}
 		</p>
 
 		<div class="projects-grid">
@@ -80,7 +18,7 @@ const proyectos: Proyecto[] = [
 				<article class:list={['project-card', 'reveal', { featured: p.destacado }]}>
 					<div class="project-image">
 						{p.imagen ? (
-							<img src={p.imagen} alt={p.alt ?? p.titulo} class="project-img" loading="lazy" decoding="async" />
+							<img src={p.imagen} alt={p.alt?.[idioma] ?? p.titulo} class="project-img" loading="lazy" decoding="async" />
 						) : (
 							<div class="image-placeholder" aria-hidden="true">
 								<svg width="64" height="64" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -93,12 +31,12 @@ const proyectos: Proyecto[] = [
 					<div class="project-content">
 						<div class="project-header">
 							<h3>{p.titulo}</h3>
-							{p.destacado && <span class="project-featured-badge">Destacado</span>}
-							{p.estado && <span class="project-status-badge in-progress">{p.estado}</span>}
+							{p.destacado && <span class="project-featured-badge">{t.destacado}</span>}
+							{p.enDesarrollo && <span class="project-status-badge in-progress">{t.enDesarrollo}</span>}
 						</div>
-						<p class="project-kicker">{p.resumen}</p>
-						<p class="project-description">{p.descripcion}</p>
-						<ul class="project-tech" aria-label="Tecnologías">
+						<p class="project-kicker">{p.resumen[idioma]}</p>
+						<p class="project-description">{p.descripcion[idioma]}</p>
+						<ul class="project-tech" aria-label={t.tecnologias}>
 							{p.tecnologias.map((t) => <li class="tech-tag">{t}</li>)}
 						</ul>
 						<div class="project-links">
@@ -109,7 +47,7 @@ const proyectos: Proyecto[] = [
 										<polyline points="15,3 21,3 21,9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 										<line x1="10" y1="14" x2="21" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 									</svg>
-									Ver sitio
+									{t.verSitio}
 								</a>
 							)}
 							{p.github && (
@@ -117,7 +55,7 @@ const proyectos: Proyecto[] = [
 									<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 										<path d="M9 19C4 20.5 4 16.5 2 16M22 16C22 16 20 20.5 15 19C15 19 15 18 15 17V14.5C15 13.5 15 13 14 13H12.5C10.5 13 9.5 11.5 9.5 10.5V9C9.5 7.5 10.5 6 12.5 6H14C15 6 15 6.5 15 7.5V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 									</svg>
-									Código
+									{t.codigo}
 								</a>
 							)}
 						</div>
@@ -128,7 +66,7 @@ const proyectos: Proyecto[] = [
 
 		<div class="view-all-projects">
 			<a href="https://github.com/Meerita4" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-				Ver todos los proyectos en GitHub
+				{t.verTodos}
 				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 					<path d="M7 17L17 7M17 7H7M17 7V17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 				</svg>
@@ -155,7 +93,7 @@ const proyectos: Proyecto[] = [
 	}
 
 	.project-card {
-		background: white;
+		background: var(--color-surface);
 		border-radius: var(--radius-xl);
 		overflow: hidden;
 		box-shadow: var(--shadow-md);
@@ -185,7 +123,7 @@ const proyectos: Proyecto[] = [
 		position: relative;
 		overflow: hidden;
 		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-		background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+		background: var(--color-bg-tertiary);
 	}
 
 	.project-card.featured .project-image {

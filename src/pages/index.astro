@@ -1,27 +1,7 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import Navigation from '../components/Navigation.astro';
-import Hero from '../components/Hero.astro';
-import About from '../components/About.astro';
-import Projects from '../components/Projects.astro';
-import Contact from '../components/Contact.astro';
-import Footer from '../components/Footer.astro';
+// Página de inicio en español. Todo el contenido está en src/components/Home.astro
+// y los textos en src/i18n/ui.ts.
+import Home from '../components/Home.astro';
 ---
 
-<Layout>
-	<Navigation />
-	<main>
-		<Hero />
-		<About />
-		<Projects />
-		<Contact />
-	</main>
-	<Footer />
-</Layout>
-
-<style>
-	main {
-		position: relative;
-		z-index: 1;
-	}
-</style>
+<Home />

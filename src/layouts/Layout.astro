@@ -1,17 +1,22 @@
 ---
+import { getIdioma, idiomas, rutaIdioma, textos, idiomaPorDefecto, type Idioma } from '../i18n/ui';
+
 export interface Props {
 	title?: string;
 	description?: string;
 }
 
-const {
-	title = "Alejandro Rodríguez Mera · Desarrollador Full Stack",
-	description = "Portfolio de Alejandro Rodríguez Mera, desarrollador Full Stack en Sanlúcar de Barrameda (Cádiz). Webs y aplicaciones con Astro, React, Flutter y Supabase.",
-} = Astro.props;
+const idioma = getIdioma(Astro.currentLocale);
+const t = textos[idioma];
+const { title = t.meta.titulo, description = t.meta.descripcion } = Astro.props;
+const lista = Object.keys(idiomas) as Idioma[];
+// Con `site` configurado en astro.config.mjs se generan URLs absolutas (mejor para Google)
+const url = (ruta: string) => (Astro.site ? new URL(ruta, Astro.site).href : ruta);
+const locales = { es: 'es_ES', en: 'en_GB', de: 'de_DE' } as const;
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang={idioma}>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -20,12 +25,29 @@ const {
 		<meta name="description" content={description} />
 		<meta name="author" content="Alejandro Rodríguez Mera" />
 		<meta name="theme-color" content="#2563eb" />
+		<meta name="color-scheme" content="light dark" />
 		
 		<!-- Open Graph / Facebook -->
 		<meta property="og:type" content="website" />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content={description} />
-		<meta property="og:locale" content="es_ES" />
+		<meta property="og:locale" content={locales[idioma]} />
+		{lista.filter((l) => l !== idioma).map((l) => <meta property="og:locale:alternate" content={locales[l]} />)}
+
+		<!-- Versiones en otros idiomas -->
+		<link rel="canonical" href={url(rutaIdioma(idioma))} />
+		{lista.map((l) => <link rel="alternate" hreflang={l} href={url(rutaIdioma(l))} />)}
+		<link rel="alternate" hreflang="x-default" href={url(rutaIdioma(idiomaPorDefecto))} />
+
+		<!-- Aplica el tema guardado (o el del sistema) antes de pintar, para evitar parpadeos -->
+		<script is:inline>
+			(function () {
+				var tema = null;
+				try { tema = localStorage.getItem('tema'); } catch (e) {}
+				if (!tema) tema = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+				document.documentElement.dataset.theme = tema;
+			})();
+		</script>
 		
 		<!-- Twitter -->
 		<meta property="twitter:card" content="summary_large_image" />
@@ -40,7 +62,7 @@ const {
 		<title>{title}</title>
 	</head>
 	<body>
-		<a href="#sobre-mi" class="skip-link">Saltar al contenido</a>
+		<a href="#sobre-mi" class="skip-link">{t.meta.saltar}</a>
 		<slot />
 		<script>
 			// Aparición suave de las secciones al hacer scroll
@@ -79,6 +101,11 @@ const {
 		--color-bg-primary: #ffffff;
 		--color-bg-secondary: #f9fafb;
 		--color-bg-tertiary: #f3f4f6;
+		--color-surface: #ffffff;
+		--color-border: rgba(0, 0, 0, 0.1);
+		--color-nav-bg: rgba(255, 255, 255, 0.92);
+		--color-footer-bg: #1f2937;
+		--color-input-bg: #ffffff;
 		
 		/* Sombras */
 		--shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
@@ -105,6 +132,37 @@ const {
 		--transition-fast: 150ms ease-in-out;
 		--transition-normal: 300ms ease-in-out;
 		--transition-slow: 500ms ease-in-out;
+	}
+
+	/* Modo oscuro */
+	:root[data-theme='dark'] {
+		color-scheme: dark;
+		--color-primary: #60a5fa;
+		--color-primary-dark: #93c5fd;
+		--color-secondary: #fbbf24;
+		--color-text-primary: #e5e7eb;
+		--color-text-secondary: #a1a9b8;
+		--color-text-light: #6b7280;
+		--color-bg-primary: #0b1120;
+		--color-bg-secondary: #111827;
+		--color-bg-tertiary: #1f2937;
+		--color-surface: #161f30;
+		--color-border: rgba(255, 255, 255, 0.1);
+		--color-nav-bg: rgba(11, 17, 32, 0.88);
+		--color-footer-bg: #060a14;
+		--color-input-bg: #0f1726;
+		--shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+		--shadow-md: 0 4px 10px -2px rgb(0 0 0 / 0.5);
+		--shadow-lg: 0 10px 20px -5px rgb(0 0 0 / 0.55);
+		--shadow-xl: 0 20px 30px -8px rgb(0 0 0 / 0.6);
+	}
+
+	:root[data-theme='dark'] .btn-primary {
+		color: #0b1120;
+	}
+
+	body {
+		transition: background-color var(--transition-normal), color var(--transition-normal);
 	}
 
 	* {

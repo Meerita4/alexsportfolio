@@ -1,5 +1,6 @@
 ---
-
+import { useTextos } from '../i18n/ui';
+const t = useTextos(Astro.currentLocale).hero;
 ---
 
 <section id="inicio" class="hero">
@@ -7,25 +8,24 @@
 		<div class="hero-content">
 			<div class="hero-text">
 				<h1 class="hero-title">
-					Hola, soy <span class="highlight">Alejandro</span>
+					{t.hola} <span class="highlight">Alejandro</span>
 				</h1>
-				<p class="hero-role">Desarrollador Full Stack</p>
+				<p class="hero-role">{t.rol}</p>
 				<p class="hero-subtitle">
-					Especializado en frontend con React y Web3. Construyo aplicaciones rápidas, escalables y con buen UX.
+					{t.subtitulo}
 				</p>
 				<p class="hero-description">
-					Apasionado por crear experiencias digitales con código limpio y diseño intuitivo.
-					Siempre en busca de nuevos desafíos.
+					{t.descripcion}
 				</p>
 				<div class="hero-buttons">
 					<a href="#proyectos" class="btn btn-primary">
-						Ver mis proyectos
+						{t.verProyectos}
 						<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 							<path d="M7 17L17 7M17 7H7M17 7V17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 						</svg>
 					</a>
 					<a href="#contacto" class="btn btn-secondary">
-						Contactar
+						{t.contactar}
 					</a>
 				</div>
 				<div class="hero-social">
@@ -48,7 +48,7 @@
 							<source srcset="/images/ale.webp" type="image/webp" />
 							<img
 								src="/images/ale.jpg"
-								alt="Alejandro Rodríguez Mera, desarrollador Full Stack"
+								alt={t.altFoto}
 								class="profile-img"
 								width="300"
 								height="300"
@@ -80,7 +80,7 @@
 		</div>
 		
 		<div class="scroll-indicator">
-			<a href="#sobre-mi" aria-label="Ir a la siguiente sección">
+			<a href="#sobre-mi" aria-label={t.siguiente}>
 				<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 					<path d="M7 13L12 18L17 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 					<path d="M7 6L12 11L17 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -160,7 +160,7 @@
 		display: inline-flex;
 		padding: 0.5rem;
 		border-radius: 50%;
-		background: white;
+		background: var(--color-surface);
 		box-shadow: var(--shadow-sm);
 		transition: all var(--transition-fast);
 	}
@@ -309,10 +309,12 @@
 	/* Responsive */
 	@media (max-width: 768px) {
 		.hero {
-			padding-top: 60px;
+			padding-top: 110px;
+			padding-bottom: var(--space-2xl);
 		}
 
 		.hero-content {
+			min-height: 0;
 			grid-template-columns: 1fr;
 			gap: var(--space-2xl);
 			text-align: center;

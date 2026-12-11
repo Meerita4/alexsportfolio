@@ -1,17 +1,18 @@
 ---
-
+import { useTextos } from '../i18n/ui';
+const t = useTextos(Astro.currentLocale).contacto;
 ---
 
 <section id="contacto" class="contact section">
 	<div class="container">
-		<h2 class="section-title reveal">Hablemos</h2>
+		<h2 class="section-title reveal">{t.titulo}</h2>
 		<p class="section-subtitle reveal">
-			¿Tienes un proyecto en mente? Me encantaría escuchar tus ideas y colaborar contigo.
+			{t.subtitulo}
 		</p>
 		
 		<div class="contact-content">
 			<div class="contact-info">
-				<h3>Información de Contacto</h3>
+				<h3>{t.info}</h3>
 				<div class="contact-methods">
 					<div class="contact-method">
 						<div class="contact-icon">
@@ -21,7 +22,7 @@
 							</svg>
 						</div>
 						<div class="contact-details">
-							<h4>Email</h4>
+							<h4>{t.email}</h4>
 							<a href="mailto:alexrmera4@gmail.com">alexrmera4@gmail.com</a>
 						</div>
 					</div>
@@ -33,7 +34,7 @@
 							</svg>
 						</div>
 						<div class="contact-details">
-							<h4>Teléfono</h4>
+							<h4>{t.telefono}</h4>
 							<a href="tel:+34645143748">+34 645 14 37 48</a>
 						</div>
 					</div>
@@ -46,14 +47,14 @@
 							</svg>
 						</div>
 						<div class="contact-details">
-							<h4>Ubicación</h4>
+							<h4>{t.ubicacion}</h4>
 							<span>Sanlúcar de Barrameda, Cádiz</span>
 						</div>
 					</div>
 				</div>
 				
 				<div class="social-links">
-					<h4>Sígueme en</h4>
+					<h4>{t.sigueme}</h4>
 					<div class="social-icons">
 						<a href="https://www.linkedin.com/in/alejandro-rodriguez-mera-80683a338/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" class="social-link">
 							<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -73,29 +74,29 @@
 			</div>
 			
 			
-			<form class="contact-form" action="https://formspree.io/f/xwprpnyq" method="POST" id="contactForm">
-				<h3>Envíame un mensaje</h3>
+			<form class="contact-form" action="https://formspree.io/f/xwprpnyq" method="POST" id="contactForm" data-enviando={t.enviando} data-ok={t.ok} data-error={t.error}>
+				<h3>{t.formTitulo}</h3>
 				<div class="form-row">
 					<div class="form-group">
-						<label for="name">Nombre</label>
+						<label for="name">{t.nombre}</label>
 						<input type="text" id="name" name="name" autocomplete="name" required>
 					</div>
 					<div class="form-group">
-						<label for="email">Email</label>
+						<label for="email">{t.email}</label>
 						<input type="email" id="email" name="email" autocomplete="email" required>
 					</div>
 				</div>
 				<div class="form-group">
-					<label for="subject">Asunto</label>
+					<label for="subject">{t.asunto}</label>
 					<input type="text" id="subject" name="_subject" required>
 				</div>
 				<div class="form-group">
-					<label for="message">Mensaje</label>
+					<label for="message">{t.mensaje}</label>
 					<textarea id="message" name="message" rows="6" required></textarea>
 				</div>
 				<input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
 				<button type="submit" class="btn btn-primary btn-submit">
-					<span class="btn-text">Enviar mensaje</span>
+					<span class="btn-text">{t.enviar}</span>
 				</button>
 				<p class="form-status" role="status" aria-live="polite"></p>
 			</form>
@@ -130,7 +131,7 @@
 		gap: var(--space-lg);
 		margin-bottom: var(--space-xl);
 		padding: var(--space-lg);
-		background: white;
+		background: var(--color-surface);
 		border-radius: var(--radius-lg);
 		box-shadow: var(--shadow-sm);
 		transition: all var(--transition-fast);
@@ -184,7 +185,7 @@
 		width: 50px;
 		height: 50px;
 		border-radius: 50%;
-		background: white;
+		background: var(--color-surface);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -201,7 +202,7 @@
 	}
 
 	.contact-form {
-		background: white;
+		background: var(--color-surface);
 		padding: var(--space-3xl);
 		border-radius: var(--radius-xl);
 		box-shadow: var(--shadow-md);
@@ -239,13 +240,14 @@
 		font-size: 1rem;
 		transition: all var(--transition-fast);
 		background: var(--color-bg-secondary);
+		color: var(--color-text-primary);
 	}
 
 	.form-group input:focus,
 	.form-group textarea:focus {
 		outline: none;
 		border-color: var(--color-primary);
-		background: white;
+		background: var(--color-surface);
 		box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 	}
 
@@ -346,6 +348,14 @@
 		color: #b91c1c;
 	}
 
+	:global([data-theme='dark']) .form-status.ok {
+		color: #34d399;
+	}
+
+	:global([data-theme='dark']) .form-status.error {
+		color: #f87171;
+	}
+
 	.btn-submit[disabled] {
 		opacity: 0.7;
 		cursor: wait;
@@ -363,8 +373,9 @@
 	form?.addEventListener('submit', async (e) => {
 		e.preventDefault();
 		if (!estado || !boton || !textoBoton) return;
+		const textoOriginal = textoBoton.textContent;
 		boton.disabled = true;
-		textoBoton.textContent = 'Enviando…';
+		textoBoton.textContent = form.dataset.enviando ?? '…';
 		estado.className = 'form-status';
 		estado.textContent = '';
 		try {
@@ -376,13 +387,13 @@
 			if (!res.ok) throw new Error(String(res.status));
 			form.reset();
 			estado.classList.add('ok');
-			estado.textContent = '¡Gracias! He recibido tu mensaje y te responderé lo antes posible.';
+			estado.textContent = form.dataset.ok ?? '';
 		} catch {
 			estado.classList.add('error');
-			estado.textContent = 'No se pudo enviar el mensaje. Inténtalo de nuevo o escríbeme a alexrmera4@gmail.com.';
+			estado.textContent = form.dataset.error ?? '';
 		} finally {
 			boton.disabled = false;
-			textoBoton.textContent = 'Enviar mensaje';
+			textoBoton.textContent = textoOriginal;
 		}
 	});
 </script>

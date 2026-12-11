@@ -1,31 +1,23 @@
 ---
-
+import { useTextos } from '../i18n/ui';
+const t = useTextos(Astro.currentLocale).sobreMi;
 ---
 
 <section id="sobre-mi" class="about section">
 	<div class="container">
-		<h2 class="section-title reveal">Sobre Mí</h2>
+		<h2 class="section-title reveal">{t.titulo}</h2>
 		<div class="about-content">
 			<div class="about-text reveal">
-				<h3>Quién soy</h3>
+				<h3>{t.quienSoy}</h3>
 				<div class="about-description">
-					<p>
-						Soy un desarrollador FullStack apasionado por la tecnología y la creación de soluciones digitales innovadoras. 
-						Con experiencia en el desarrollo tanto frontend como backend, me especializo en crear aplicaciones web modernas, 
-						escalables y centradas en el usuario.
-					</p>
-					<p>
-						Mi enfoque se basa en escribir código limpio, seguir las mejores prácticas y mantenerme actualizado 
-						con las últimas tendencias tecnológicas. Disfruto trabajando en equipo y enfrentando nuevos desafíos 
-						que me permitan crecer profesionalmente.
-					</p>
+					{t.parrafos.map((p) => <p>{p}</p>)}
 				</div>
 				
 				
 			</div>
 			
 			<div class="skills-container reveal">
-				<h3>Tecnologías y Herramientas</h3>
+				<h3>{t.tecnologias}</h3>
 				<div class="skills-grid">
 					<div class="skill-category">
 						<h4>Frontend</h4>
@@ -58,7 +50,7 @@
 					</div>
 					
 					<div class="skill-category">
-						<h4>Herramientas</h4>
+						<h4>{t.herramientas}</h4>
 						<div class="skills-list">
 							<span class="skill-tag">Git</span>
 							<span class="skill-tag">GitHub</span>
@@ -71,32 +63,18 @@
 		</div>
 		
 		<div class="experience-timeline">
-			<h3>Experiencia</h3>
+			<h3>{t.experiencia}</h3>
 			<div class="timeline">
-				<div class="timeline-item reveal">
-					<div class="timeline-dot"></div>
-					<div class="timeline-content">
-						<div class="timeline-date">2025</div>
-						<h4>Desarrollador Frontend Solutia (Prácticas)</h4>
-						<p>
-							Creación de interfaces de usuario intuitivas y responsivas, 
-							colaboración estrecha con equipos de diseño y backend para 
-							entregar productos de alta calidad.
-						</p>
+				{t.trabajos.map((trabajo) => (
+					<div class="timeline-item reveal">
+						<div class="timeline-dot"></div>
+						<div class="timeline-content">
+							<div class="timeline-date">{trabajo.fecha}</div>
+							<h4>{trabajo.puesto}</h4>
+							<p>{trabajo.texto}</p>
+						</div>
 					</div>
-				</div>
-				
-				<div class="timeline-item reveal">
-					<div class="timeline-dot"></div>
-					<div class="timeline-content">
-						<div class="timeline-date">2024 - 2025</div>
-						<h4>Desarrollador FullStack en Soro Solutions</h4>
-						<p>
-							Desarrollador FullStack en Soro Solutions encargado de diseñar, desarrollar y mantener aplicaciones web completas,
-							asegurando una experiencia de usuario fluida y eficiente.
-						</p>
-					</div>
-				</div>
+				))}
 			</div>
 		</div>
 	</div>
@@ -132,7 +110,7 @@
 	}
 
 	.skill-category {
-		background: white;
+		background: var(--color-surface);
 		padding: var(--space-lg);
 		border-radius: var(--radius-lg);
 		box-shadow: var(--shadow-sm);
@@ -217,7 +195,7 @@
 		height: 16px;
 		background: var(--color-primary);
 		border-radius: 50%;
-		border: 3px solid white;
+		border: 3px solid var(--color-surface);
 		box-shadow: var(--shadow-md);
 	}
 
@@ -230,7 +208,7 @@
 	}
 
 	.timeline-content {
-		background: white;
+		background: var(--color-surface);
 		padding: var(--space-lg);
 		border-radius: var(--radius-lg);
 		box-shadow: var(--shadow-sm);

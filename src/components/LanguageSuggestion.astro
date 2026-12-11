@@ -1,0 +1,125 @@
+---
+// Aviso discreto que sugiere la versión de la web en el idioma del navegador
+// (p. ej. un visitante alemán que entra en la versión en español).
+// No redirige solo: así Google puede indexar cada idioma sin problemas.
+import { getIdioma, idiomas, rutaIdioma, type Idioma } from '../i18n/ui';
+
+const idioma = getIdioma(Astro.currentLocale);
+
+const mensajes: Record<Idioma, { texto: string; boton: string; cerrar: string }> = {
+	es: { texto: 'Esta web también está disponible en español.', boton: 'Ver en español', cerrar: 'Cerrar' },
+	en: { texto: 'This website is also available in English.', boton: 'View in English', cerrar: 'Close' },
+	de: { texto: 'Diese Website gibt es auch auf Deutsch.', boton: 'Auf Deutsch ansehen', cerrar: 'Schließen' },
+};
+
+const datos = Object.fromEntries(
+	(Object.keys(idiomas) as Idioma[]).map((l) => [l, { ...mensajes[l], ruta: rutaIdioma(l) }]),
+);
+---
+
+<div class="lang-suggestion" hidden data-actual={idioma} data-mensajes={JSON.stringify(datos)} role="region" aria-live="polite">
+	<span class="lang-suggestion-text"></span>
+	<a class="btn btn-primary lang-suggestion-go" href="/"></a>
+	<button class="lang-suggestion-close" type="button">
+		<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+	</button>
+</div>
+
+<style>
+	.lang-suggestion {
+		position: fixed;
+		left: 50%;
+		bottom: 1.25rem;
+		transform: translateX(-50%);
+		z-index: 1500;
+		display: flex;
+		align-items: center;
+		gap: var(--space-md);
+		max-width: calc(100% - 2rem);
+		padding: 0.75rem 0.75rem 0.75rem 1.25rem;
+		background: var(--color-surface);
+		color: var(--color-text-primary);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-xl);
+		box-shadow: var(--shadow-xl);
+		animation: subir 0.4s ease-out;
+	}
+
+	.lang-suggestion[hidden] {
+		display: none;
+	}
+
+	.lang-suggestion-text {
+		font-size: 0.95rem;
+	}
+
+	.lang-suggestion-go {
+		white-space: nowrap;
+		font-size: 0.9rem;
+	}
+
+	.lang-suggestion-close {
+		display: inline-flex;
+		padding: 0.4rem;
+		border: none;
+		border-radius: 50%;
+		background: transparent;
+		color: var(--color-text-secondary);
+		cursor: pointer;
+	}
+
+	.lang-suggestion-close:hover {
+		background: var(--color-bg-tertiary);
+		color: var(--color-text-primary);
+	}
+
+	@keyframes subir {
+		from { opacity: 0; transform: translate(-50%, 20px); }
+		to { opacity: 1; transform: translate(-50%, 0); }
+	}
+
+	@media (max-width: 560px) {
+		.lang-suggestion {
+			flex-wrap: wrap;
+			justify-content: center;
+			text-align: center;
+			width: calc(100% - 2rem);
+		}
+	}
+</style>
+
+<script>
+	const aviso = document.querySelector<HTMLElement>('.lang-suggestion');
+	if (aviso) {
+		const actual = aviso.dataset.actual;
+		const mensajes = JSON.parse(aviso.dataset.mensajes ?? '{}');
+		let elegido: string | null = null;
+		try { elegido = localStorage.getItem('idioma'); } catch {}
+
+		// Primer idioma del navegador que tengamos traducido
+		const delNavegador = (navigator.languages ?? [navigator.language])
+			.map((l) => l.slice(0, 2).toLowerCase())
+			.find((l) => l in mensajes);
+
+		if (!elegido && delNavegador && delNavegador !== actual) {
+			const m = mensajes[delNavegador];
+			aviso.lang = delNavegador;
+			aviso.querySelector('.lang-suggestion-text')!.textContent = m.texto;
+			const ir = aviso.querySelector<HTMLAnchorElement>('.lang-suggestion-go')!;
+			ir.textContent = m.boton;
+			ir.href = m.ruta;
+			const cerrar = aviso.querySelector<HTMLButtonElement>('.lang-suggestion-close')!;
+			cerrar.setAttribute('aria-label', m.cerrar);
+			aviso.hidden = false;
+
+			const recordar = (l: string | undefined) => {
+				try { if (l) localStorage.setItem('idioma', l); } catch {}
+			};
+			ir.addEventListener('click', () => recordar(delNavegador));
+			cerrar.addEventListener('click', () => {
+				recordar(actual);
+				aviso.hidden = true;
+			});
+		}
+	}
+</script>
