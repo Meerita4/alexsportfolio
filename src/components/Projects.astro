@@ -1,5 +1,5 @@
 ---
-import { getIdioma, textos } from '../i18n/ui';
+import { getIdioma, rutaIdioma, textos } from '../i18n/ui';
 import { proyectos } from '../i18n/proyectos';
 
 const idioma = getIdioma(Astro.currentLocale);
@@ -40,8 +40,16 @@ const t = textos[idioma].proyectos;
 							{p.tecnologias.map((t) => <li class="tech-tag">{t}</li>)}
 						</ul>
 						<div class="project-links">
+							{p.caso && (
+								<a href={rutaIdioma(idioma, `proyectos/${p.caso}/`)} class="btn btn-primary btn-sm">
+									{t.verCaso}
+									<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+										<path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+									</svg>
+								</a>
+							)}
 							{p.web && (
-								<a href={p.web} target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+								<a href={p.web} target="_blank" rel="noopener noreferrer" class:list={['btn', 'btn-sm', p.caso ? 'btn-secondary' : 'btn-primary']}>
 									<svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 										<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 										<polyline points="15,3 21,3 21,9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>

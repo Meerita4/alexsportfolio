@@ -1,22 +1,26 @@
 ---
-import { useTextos } from '../i18n/ui';
-const t = useTextos(Astro.currentLocale).hero;
+import { getIdioma, rutaIdioma, textos } from '../i18n/ui';
+const idioma = getIdioma(Astro.currentLocale);
+const t = textos[idioma].hero;
 ---
 
 <section id="inicio" class="hero">
 	<div class="container">
 		<div class="hero-content">
 			<div class="hero-text">
-				<h1 class="hero-title">
-					{t.hola} <span class="highlight">Alejandro</span>
-				</h1>
 				<p class="hero-role">{t.rol}</p>
+				<p class="hero-greeting">{t.saludo} 👋</p>
+				<h1 class="hero-title">
+					{t.titularAntes} <span class="highlight">{t.titularDestacado}</span>.
+				</h1>
 				<p class="hero-subtitle">
 					{t.subtitulo}
 				</p>
-				<p class="hero-description">
-					{t.descripcion}
-				</p>
+				<a href={rutaIdioma(idioma, 'proyectos/hermandad/')} class="hero-proof">
+					<span class="proof-dot" aria-hidden="true"></span>
+					<span>{t.prueba}</span>
+					<span class="proof-link">{t.verCaso} →</span>
+				</a>
 				<div class="hero-buttons">
 					<a href="#proyectos" class="btn btn-primary">
 						{t.verProyectos}
@@ -112,11 +116,59 @@ const t = useTextos(Astro.currentLocale).hero;
 		animation: fadeInUp 1s ease-out;
 	}
 
+	.hero-greeting {
+		font-size: 1.15rem;
+		font-weight: 500;
+		color: var(--color-text-secondary);
+		margin-bottom: var(--space-sm);
+	}
+
 	.hero-title {
-		font-size: 3.5rem;
-		font-weight: 700;
-		margin-bottom: var(--space-md);
-		line-height: 1.1;
+		font-size: clamp(2.2rem, 4.6vw, 3.6rem);
+		font-weight: 800;
+		letter-spacing: -0.025em;
+		margin-bottom: var(--space-lg);
+		line-height: 1.08;
+	}
+
+	.hero-proof {
+		display: inline-grid;
+		grid-template-columns: auto 1fr;
+		align-items: center;
+		gap: 0.25rem 0.7rem;
+		text-align: left;
+		margin-bottom: var(--space-xl);
+		padding: 0.6rem 1rem;
+		border-radius: var(--radius-lg);
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
+		box-shadow: var(--shadow-sm);
+		color: var(--color-text-primary);
+		font-size: 0.95rem;
+		max-width: 560px;
+		transition: border-color var(--transition-fast), transform var(--transition-fast);
+	}
+
+	.hero-proof:hover {
+		border-color: var(--color-primary);
+		color: var(--color-text-primary);
+		transform: translateY(-2px);
+	}
+
+	.proof-dot {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: #10b981;
+		box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2);
+		flex-shrink: 0;
+	}
+
+	.proof-link {
+		grid-column: 2;
+		color: var(--color-primary);
+		font-weight: 600;
+		white-space: nowrap;
 	}
 
 	.highlight {

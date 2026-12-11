@@ -1,0 +1,340 @@
+---
+// Página de caso de estudio. Los textos están en src/i18n/casos.ts
+import Layout from '../layouts/Layout.astro';
+import Navigation from './Navigation.astro';
+import Footer from './Footer.astro';
+import { casos, textosCaso } from '../i18n/casos';
+import { getIdioma, rutaIdioma } from '../i18n/ui';
+
+interface Props {
+	slug: string;
+}
+
+const { slug } = Astro.props;
+const idioma = getIdioma(Astro.currentLocale);
+const caso = casos[slug];
+const c = caso.textos[idioma];
+const t = textosCaso[idioma];
+const subruta = `proyectos/${slug}/`;
+const inicio = rutaIdioma(idioma);
+---
+
+<Layout title={`${c.titulo} · Alejandro Rodríguez Mera`} description={c.resumen} subruta={subruta} image={caso.imagen}>
+	<Navigation subruta={subruta} />
+	<main id="contenido" class="caso">
+		<header class="caso-hero">
+			<div class="container caso-estrecho">
+				<a href={`${inicio}#proyectos`} class="volver">← {t.volver}</a>
+				<p class="caso-tipo">{c.tipo}</p>
+				<h1>{c.titulo}</h1>
+				<p class="caso-resumen">{c.resumen}</p>
+
+				<dl class="caso-ficha">
+					<div><dt>{t.cliente}</dt><dd>{c.cliente}</dd></div>
+					<div><dt>{t.rol}</dt><dd>{c.rol}</dd></div>
+					<div><dt>{t.anio}</dt><dd>{c.anio}</dd></div>
+				</dl>
+
+				<div class="caso-botones">
+					{caso.web && (
+						<a href={caso.web} target="_blank" rel="noopener noreferrer" class="btn btn-primary">{t.verSitio} ↗</a>
+					)}
+					{caso.github && (
+						<a href={caso.github} target="_blank" rel="noopener noreferrer" class="btn btn-secondary">{t.codigo}</a>
+					)}
+				</div>
+			</div>
+		</header>
+
+		<div class="container">
+			<figure class="caso-imagen">
+				<img src={caso.imagen} alt={c.titulo} width="1200" height="750" fetchpriority="high" />
+			</figure>
+		</div>
+
+		<section class="container caso-estrecho" aria-labelledby="cifras">
+			<h2 id="cifras" class="caso-h2">{t.resultados}</h2>
+			<ul class="cifras">
+				{c.cifras.map((cifra) => (
+					<li class="reveal">
+						<strong>{cifra.valor}</strong>
+						<span>{cifra.texto}</span>
+					</li>
+				))}
+			</ul>
+		</section>
+
+		<section class="container caso-estrecho caso-texto reveal">
+			<h2 class="caso-h2">{c.reto.titulo}</h2>
+			{c.reto.parrafos?.map((p) => <p>{p}</p>)}
+		</section>
+
+		<section class="container caso-estrecho caso-texto">
+			{c.solucion.map((bloque, i) => (
+				<div class="bloque reveal">
+					<span class="bloque-num">{String(i + 1).padStart(2, '0')}</span>
+					<div>
+						<h2 class="caso-h2">{bloque.titulo}</h2>
+						{bloque.parrafos?.map((p) => <p>{p}</p>)}
+						{bloque.puntos && <ul>{bloque.puntos.map((p) => <li>{p}</li>)}</ul>}
+					</div>
+				</div>
+			))}
+		</section>
+
+		<section class="container caso-estrecho caso-texto reveal">
+			<h2 class="caso-h2">{c.decisiones.titulo}</h2>
+			{c.decisiones.puntos && <ul>{c.decisiones.puntos.map((p) => <li>{p}</li>)}</ul>}
+		</section>
+
+		<section class="container caso-estrecho caso-texto reveal">
+			<h2 class="caso-h2">{t.stack}</h2>
+			<ul class="stack">
+				{caso.tecnologias.map((tec) => <li>{tec}</li>)}
+			</ul>
+		</section>
+
+		<section class="container caso-estrecho caso-texto reveal">
+			<h2 class="caso-h2">{c.aprendido.titulo}</h2>
+			{c.aprendido.parrafos?.map((p) => <p>{p}</p>)}
+		</section>
+
+		<section class="container caso-estrecho">
+			<div class="caso-cta reveal">
+				<p>{t.cta}</p>
+				<a href={`${inicio}#contacto`} class="btn btn-primary">{t.ctaBoton}</a>
+			</div>
+		</section>
+	</main>
+	<Footer />
+</Layout>
+
+<style>
+	.caso {
+		padding-bottom: var(--space-3xl);
+	}
+
+	.caso-estrecho {
+		max-width: 820px;
+	}
+
+	.caso-hero {
+		padding: 120px 0 var(--space-2xl);
+		background: linear-gradient(135deg, var(--color-bg-primary) 0%, var(--color-bg-secondary) 100%);
+	}
+
+	.volver {
+		display: table;
+		margin-bottom: var(--space-xl);
+		font-weight: 500;
+	}
+
+	.caso-tipo {
+		display: inline-block;
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-primary);
+		margin-bottom: var(--space-sm);
+	}
+
+	.caso h1 {
+		font-size: clamp(2rem, 4.5vw, 3rem);
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		margin-bottom: var(--space-lg);
+	}
+
+	.caso-resumen {
+		font-size: 1.2rem;
+		line-height: 1.6;
+		color: var(--color-text-primary);
+		opacity: 0.85;
+	}
+
+	.caso-ficha {
+		display: grid;
+		grid-template-columns: repeat(3, auto);
+		justify-content: start;
+		gap: var(--space-xl);
+		margin: var(--space-xl) 0;
+		padding: var(--space-lg) 0;
+		border-top: 1px solid var(--color-border);
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.caso-ficha dt {
+		font-size: 0.8rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.05em;
+		color: var(--color-text-light);
+		margin-bottom: 0.25rem;
+	}
+
+	.caso-ficha dd {
+		margin: 0;
+		font-weight: 500;
+		color: var(--color-text-primary);
+	}
+
+	.caso-botones {
+		display: flex;
+		gap: var(--space-md);
+		flex-wrap: wrap;
+	}
+
+	.caso-imagen {
+		margin: var(--space-2xl) auto;
+		max-width: 1100px;
+		border-radius: var(--radius-xl);
+		overflow: hidden;
+		box-shadow: var(--shadow-xl);
+		border: 1px solid var(--color-border);
+	}
+
+	.caso-imagen img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+
+	.caso-h2 {
+		font-size: 1.6rem;
+		margin-bottom: var(--space-md);
+		color: var(--color-text-primary);
+	}
+
+	.cifras {
+		list-style: none;
+		padding: 0;
+		margin: 0 0 var(--space-3xl);
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: var(--space-md);
+	}
+
+	.cifras li {
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		padding: var(--space-lg);
+		box-shadow: var(--shadow-sm);
+	}
+
+	.cifras strong {
+		display: block;
+		font-size: 2.2rem;
+		line-height: 1.1;
+		background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+		background-clip: text;
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+		margin-bottom: var(--space-xs);
+	}
+
+	.cifras span {
+		font-size: 0.9rem;
+		color: var(--color-text-secondary);
+	}
+
+	.caso-texto {
+		margin-bottom: var(--space-2xl);
+	}
+
+	.caso-texto p,
+	.caso-texto li {
+		font-size: 1.08rem;
+		line-height: 1.75;
+		color: var(--color-text-secondary);
+	}
+
+	.caso-texto ul {
+		padding-left: 1.2rem;
+		margin: 0;
+	}
+
+	.caso-texto li {
+		margin-bottom: var(--space-sm);
+	}
+
+	.caso-texto li::marker {
+		color: var(--color-primary);
+	}
+
+	.bloque {
+		display: grid;
+		grid-template-columns: 56px 1fr;
+		gap: var(--space-md);
+		margin-bottom: var(--space-2xl);
+	}
+
+	.bloque-num {
+		font-size: 1rem;
+		font-weight: 700;
+		color: var(--color-primary);
+		font-variant-numeric: tabular-nums;
+		padding-top: 0.45rem;
+	}
+
+	.stack {
+		list-style: none;
+		padding: 0 !important;
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-sm);
+	}
+
+	.stack li {
+		margin: 0;
+		background: var(--color-bg-tertiary);
+		color: var(--color-text-primary);
+		padding: 0.3rem 0.75rem;
+		border-radius: 999px;
+		font-size: 0.9rem;
+		font-weight: 500;
+	}
+
+	.caso-cta {
+		margin-top: var(--space-2xl);
+		padding: var(--space-2xl);
+		border-radius: var(--radius-xl);
+		text-align: center;
+		background:
+			radial-gradient(circle at 15% 20%, rgba(255, 255, 255, 0.18), transparent 45%),
+			linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+	}
+
+	.caso-cta p {
+		color: white;
+		font-size: 1.3rem;
+		font-weight: 600;
+		margin-bottom: var(--space-lg);
+	}
+
+	.caso-cta .btn {
+		background: white;
+		color: #1f2937;
+	}
+
+	@media (max-width: 768px) {
+		.caso-hero {
+			padding-top: 100px;
+		}
+
+		.cifras {
+			grid-template-columns: repeat(2, 1fr);
+		}
+
+		.caso-ficha {
+			grid-template-columns: 1fr;
+			gap: var(--space-md);
+		}
+
+		.bloque {
+			grid-template-columns: 1fr;
+			gap: var(--space-xs);
+		}
+	}
+</style>

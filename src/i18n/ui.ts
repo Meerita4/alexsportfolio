@@ -23,9 +23,9 @@ export function getIdioma(locale: string | undefined): Idioma {
 	return locale && locale in idiomas ? (locale as Idioma) : idiomaPorDefecto;
 }
 
-/** Ruta de la página de inicio en cada idioma: "/", "/en/", "/de/". */
-export function rutaIdioma(idioma: Idioma): string {
-	return idioma === idiomaPorDefecto ? '/' : `/${idioma}/`;
+/** Ruta de una página en cada idioma: rutaIdioma('en') → "/en/", rutaIdioma('en', 'proyectos/hermandad/') → "/en/proyectos/hermandad/". */
+export function rutaIdioma(idioma: Idioma, subruta = ''): string {
+	return (idioma === idiomaPorDefecto ? '/' : `/${idioma}/`) + subruta;
 }
 
 const es = {
@@ -47,6 +47,11 @@ const es = {
 	},
 	hero: {
 		hola: 'Hola, soy',
+		saludo: 'Hola, soy Alejandro Rodríguez',
+		titularAntes: 'Desarrollo webs y apps que',
+		titularDestacado: 'resuelven problemas reales',
+		prueba: 'En producción: web y panel de gestión de la Hermandad de Santa Ángela',
+		verCaso: 'Ver caso de estudio',
 		rol: 'Desarrollador Full Stack',
 		subtitulo: 'Especializado en frontend con React y Web3. Construyo aplicaciones rápidas, escalables y con buen UX.',
 		descripcion: 'Apasionado por crear experiencias digitales con código limpio y diseño intuitivo. Siempre en busca de nuevos desafíos.',
@@ -84,6 +89,7 @@ const es = {
 		destacado: 'Destacado',
 		enDesarrollo: 'En desarrollo',
 		verSitio: 'Ver sitio',
+		verCaso: 'Caso de estudio',
 		codigo: 'Código',
 		tecnologias: 'Tecnologías',
 		verTodos: 'Ver todos los proyectos en GitHub',
@@ -138,6 +144,11 @@ const en: Textos = {
 	},
 	hero: {
 		hola: "Hi, I'm",
+		saludo: "Hi, I'm Alejandro Rodríguez",
+		titularAntes: 'I build websites and apps that',
+		titularDestacado: 'solve real problems',
+		prueba: 'Live in production: website and admin panel for the Hermandad de Santa Ángela',
+		verCaso: 'Read the case study',
 		rol: 'Full Stack Developer',
 		subtitulo: 'Frontend specialist in React and Web3. I build fast, scalable apps with great UX.',
 		descripcion: 'Passionate about creating digital experiences with clean code and intuitive design. Always looking for new challenges.',
@@ -175,6 +186,7 @@ const en: Textos = {
 		destacado: 'Featured',
 		enDesarrollo: 'In progress',
 		verSitio: 'Visit site',
+		verCaso: 'Case study',
 		codigo: 'Code',
 		tecnologias: 'Technologies',
 		verTodos: 'See all projects on GitHub',
@@ -227,6 +239,11 @@ const de: Textos = {
 	},
 	hero: {
 		hola: 'Hallo, ich bin',
+		saludo: 'Hallo, ich bin Alejandro Rodríguez',
+		titularAntes: 'Ich entwickle Websites und Apps, die',
+		titularDestacado: 'echte Probleme lösen',
+		prueba: 'Live im Einsatz: Website und Verwaltungspanel der Hermandad de Santa Ángela',
+		verCaso: 'Zur Fallstudie',
 		rol: 'Full-Stack-Entwickler',
 		subtitulo: 'Spezialisiert auf Frontend mit React und Web3. Ich entwickle schnelle, skalierbare Anwendungen mit guter UX.',
 		descripcion: 'Mit Leidenschaft für digitale Erlebnisse mit sauberem Code und intuitivem Design. Immer auf der Suche nach neuen Herausforderungen.',
@@ -264,6 +281,7 @@ const de: Textos = {
 		destacado: 'Highlight',
 		enDesarrollo: 'In Entwicklung',
 		verSitio: 'Website ansehen',
+		verCaso: 'Fallstudie',
 		codigo: 'Code',
 		tecnologias: 'Technologien',
 		verTodos: 'Alle Projekte auf GitHub',

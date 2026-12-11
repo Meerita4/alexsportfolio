@@ -21,6 +21,8 @@ export interface Proyecto {
 	github?: string;
 	destacado?: boolean;
 	enDesarrollo?: boolean;
+	/** slug del caso de estudio (src/i18n/casos.ts), si tiene página propia */
+	caso?: string;
 }
 
 export const proyectos: Proyecto[] = [
@@ -46,6 +48,7 @@ export const proyectos: Proyecto[] = [
 		web: 'https://www.hermandaddesantaangela.com',
 		github: 'https://github.com/Meerita4/hermandad',
 		destacado: true,
+		caso: 'hermandad',
 	},
 	{
 		titulo: 'MediControl',

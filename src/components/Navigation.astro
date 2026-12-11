@@ -1,8 +1,17 @@
 ---
 import { getIdioma, idiomas, rutaIdioma, textos, type Idioma } from '../i18n/ui';
 
+interface Props {
+	/** Ruta de la página sin el idioma, para que el selector lleve a la misma página traducida */
+	subruta?: string;
+}
+
+const { subruta = '' } = Astro.props;
 const idioma = getIdioma(Astro.currentLocale);
 const t = textos[idioma].nav;
+const inicio = rutaIdioma(idioma);
+// En la portada los enlaces son anclas (#proyectos); en otras páginas llevan a la portada
+const ancla = (id: string) => (subruta ? `${inicio}#${id}` : `#${id}`);
 const lista = Object.keys(idiomas) as Idioma[];
 ---
 
@@ -14,10 +23,10 @@ const lista = Object.keys(idiomas) as Idioma[];
 			</a>
 
 			<ul class="nav-links">
-				<li><a href="#inicio">{t.inicio}</a></li>
-				<li><a href="#sobre-mi">{t.sobreMi}</a></li>
-				<li><a href="#proyectos">{t.proyectos}</a></li>
-				<li><a href="#contacto">{t.contacto}</a></li>
+				<li><a href={ancla('inicio')}>{t.inicio}</a></li>
+				<li><a href={ancla('sobre-mi')}>{t.sobreMi}</a></li>
+				<li><a href={ancla('proyectos')}>{t.proyectos}</a></li>
+				<li><a href={ancla('contacto')}>{t.contacto}</a></li>
 			</ul>
 
 			<div class="nav-actions">
@@ -31,7 +40,7 @@ const lista = Object.keys(idiomas) as Idioma[];
 						{lista.map((codigo) => (
 							<li>
 								<a
-									href={rutaIdioma(codigo)}
+									href={rutaIdioma(codigo, subruta)}
 									hreflang={codigo}
 									lang={codigo}
 									data-idioma={codigo}

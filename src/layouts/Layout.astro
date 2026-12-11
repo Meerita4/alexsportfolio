@@ -4,11 +4,14 @@ import { getIdioma, idiomas, rutaIdioma, textos, idiomaPorDefecto, type Idioma }
 export interface Props {
 	title?: string;
 	description?: string;
+	/** Ruta de la página sin el idioma, p. ej. 'proyectos/hermandad/' (vacía en la portada) */
+	subruta?: string;
+	image?: string;
 }
 
 const idioma = getIdioma(Astro.currentLocale);
 const t = textos[idioma];
-const { title = t.meta.titulo, description = t.meta.descripcion } = Astro.props;
+const { title = t.meta.titulo, description = t.meta.descripcion, subruta = '', image = '/images/ale.jpg' } = Astro.props;
 const lista = Object.keys(idiomas) as Idioma[];
 // Con `site` configurado en astro.config.mjs se generan URLs absolutas (mejor para Google)
 const url = (ruta: string) => (Astro.site ? new URL(ruta, Astro.site).href : ruta);
@@ -35,9 +38,10 @@ const locales = { es: 'es_ES', en: 'en_GB', de: 'de_DE' } as const;
 		{lista.filter((l) => l !== idioma).map((l) => <meta property="og:locale:alternate" content={locales[l]} />)}
 
 		<!-- Versiones en otros idiomas -->
-		<link rel="canonical" href={url(rutaIdioma(idioma))} />
-		{lista.map((l) => <link rel="alternate" hreflang={l} href={url(rutaIdioma(l))} />)}
-		<link rel="alternate" hreflang="x-default" href={url(rutaIdioma(idiomaPorDefecto))} />
+		<link rel="canonical" href={url(rutaIdioma(idioma, subruta))} />
+		{lista.map((l) => <link rel="alternate" hreflang={l} href={url(rutaIdioma(l, subruta))} />)}
+		<link rel="alternate" hreflang="x-default" href={url(rutaIdioma(idiomaPorDefecto, subruta))} />
+		{Astro.site && <meta property="og:image" content={url(image)} />}
 
 		<!-- Aplica el tema guardado (o el del sistema) antes de pintar, para evitar parpadeos -->
 		<script is:inline>
@@ -62,7 +66,7 @@ const locales = { es: 'es_ES', en: 'en_GB', de: 'de_DE' } as const;
 		<title>{title}</title>
 	</head>
 	<body>
-		<a href="#sobre-mi" class="skip-link">{t.meta.saltar}</a>
+		<a href="#contenido" class="skip-link">{t.meta.saltar}</a>
 		<slot />
 		<script>
 			// Aparición suave de las secciones al hacer scroll
