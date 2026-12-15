@@ -139,7 +139,9 @@ const dominio = p.web?.replace(/^https?:\/\//, '').replace(/\/$/, '');
 	}
 
 	.pr-imagen img {
+		display: block;
 		width: 100%;
+		height: auto;
 		aspect-ratio: 16 / 10;
 		object-fit: cover;
 		object-position: top;
@@ -292,7 +294,14 @@ const dominio = p.web?.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
 	@media (max-width: 680px) {
 		.pr-resumen {
-			grid-template-columns: 1fr;
+			display: flex;
+			flex-direction: column;
+			gap: 1.1rem;
+			padding: 1rem 1.1rem 1.4rem;
+		}
+
+		.pr-resumen > * {
+			flex-shrink: 0;
 		}
 	}
 </style>

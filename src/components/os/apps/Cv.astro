@@ -16,6 +16,10 @@ const archivo = contacto.cv[idioma];
 		<a class="boton" href={archivo} target="_blank" rel="noopener">{t.pestana} ↗</a>
 		<a class="boton boton-claro" href={archivo} download>{t.descargar} ↓</a>
 	</div>
+	<!-- En móvil los PDF incrustados no se ven bien: se enseña una imagen del CV -->
+	<a class="cv-imagen" href={archivo} target="_blank" rel="noopener">
+		<img src={archivo.replace(/\.pdf$/, '.webp')} alt="CV Alejandro Rodríguez Mera" loading="lazy" width="910" height="1287" />
+	</a>
 	<iframe data-src={`${archivo}#view=FitH`} title="CV Alejandro Rodríguez Mera"></iframe>
 </div>
 
@@ -56,6 +60,42 @@ const archivo = contacto.cv[idioma];
 		font-size: 0.8rem;
 	}
 
+	.cv-imagen {
+		display: none;
+	}
+
+	@media (max-width: 720px) {
+		iframe {
+			display: none;
+		}
+
+		.cv-imagen {
+			display: block;
+			flex: 1;
+			min-height: 0;
+			overflow-y: auto;
+			padding: 1rem;
+			background: #2a2a2f;
+		}
+
+		.cv-imagen img {
+			display: block;
+			width: 100%;
+			height: auto;
+			border-radius: 6px;
+			box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+		}
+
+		.cv-barra .boton {
+			flex: 1;
+			justify-content: center;
+		}
+
+		.cv-nombre {
+			flex-basis: 100%;
+		}
+	}
+
 	iframe {
 		flex: 1;
 		width: 100%;
@@ -68,7 +108,7 @@ const archivo = contacto.cv[idioma];
 <script>
 	// El PDF se carga solo cuando se abre la ventana
 	addEventListener('os:abierta', ((e: CustomEvent<string>) => {
-		if (e.detail !== 'cv') return;
+		if (e.detail !== 'cv' || matchMedia('(max-width: 720px)').matches) return;
 		const iframe = document.querySelector<HTMLIFrameElement>('[data-cv] iframe');
 		if (iframe && !iframe.src) iframe.src = iframe.dataset.src ?? '';
 	}) as EventListener);

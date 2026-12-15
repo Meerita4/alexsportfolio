@@ -51,5 +51,6 @@ const t = textosOS[getIdioma(Astro.currentLocale)].ventana;
 	<div class:list={['v-cuerpo', { 'sin-margen': sinMargen }]}>
 		<slot />
 	</div>
+	<button type="button" class="v-casa" data-accion="cerrar" aria-label={t.cerrar}><span></span></button>
 	<span class="v-tirador" data-redimensionar title={t.redimensionar} aria-hidden="true"></span>
 </section>
