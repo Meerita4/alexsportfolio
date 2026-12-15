@@ -26,7 +26,6 @@ const idioma = getIdioma(Astro.currentLocale);
 const t = textosOS[idioma];
 const ui = textos[idioma];
 const listaIdiomas = Object.keys(idiomas) as Idioma[];
-const enVivo = proyectos.filter((p) => p.web);
 
 interface App {
 	id: string;
@@ -52,7 +51,7 @@ const apps: App[] = [
 ];
 
 const estilo = (a: App) => `--color: ${a.color}; --tinta: ${a.tinta ?? '#fff'}`;
-const lineasArranque = t.arranque.lineas.map((l) => l.replace('{n}', String(proyectos.length)).replace('{vivos}', String(enVivo.length)));
+const lineasArranque = t.arranque.lineas.map((l) => l.replace('{n}', String(proyectos.length)));
 const fondos = ['brasas', 'rejilla', 'tinta'];
 ---
 
@@ -106,20 +105,6 @@ const fondos = ['brasas', 'rejilla', 'tinta'];
 				</div>
 			</section>
 
-			<section class="widget w-vivo">
-				<p class="w-titulo mono">{t.widgets.vivo}</p>
-				<ul>
-					{enVivo.map((p) => (
-						<li>
-							<button type="button" data-abrir={`p-${slug(p)}`} data-ping={p.web} data-fallo={ui.proyectos.produccion}>
-								<span class="pr-punto"></span>
-								<span class="w-proyecto">{p.titulo}</span>
-								<span class="w-ms mono" data-ping-texto>{t.widgets.comprobando}</span>
-							</button>
-						</li>
-					))}
-				</ul>
-			</section>
 
 			<button type="button" class="widget w-siguiente" data-abrir="nuevo">
 				<span class="w-titulo mono">{t.widgets.siguiente}</span>
@@ -513,44 +498,6 @@ const fondos = ['brasas', 'rejilla', 'tinta'];
 		margin-bottom: 0.4rem;
 	}
 
-	.w-vivo ul {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-
-	.w-vivo button {
-		display: flex;
-		align-items: center;
-		gap: 0.55rem;
-		width: 100%;
-		padding: 0.45rem 0.35rem;
-		font: inherit;
-		font-size: 0.85rem;
-		color: var(--text);
-		text-align: left;
-		background: none;
-		border: none;
-		border-radius: 8px;
-		cursor: pointer;
-	}
-
-	.w-vivo button:hover {
-		background: rgba(255, 255, 255, 0.06);
-	}
-
-	.w-proyecto {
-		flex: 1;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
-	}
-
-	.w-ms {
-		font-size: 0.68rem;
-		color: var(--muted);
-		white-space: nowrap;
-	}
 
 	.pr-punto {
 		width: 7px;
@@ -565,9 +512,6 @@ const fondos = ['brasas', 'rejilla', 'tinta'];
 		box-shadow: 0 0 8px var(--ok);
 	}
 
-	[data-ping].online .w-ms {
-		color: var(--ok);
-	}
 
 	.w-siguiente {
 		display: flex;
@@ -1296,12 +1240,6 @@ const fondos = ['brasas', 'rejilla', 'tinta'];
 		margin-bottom: 1.2rem;
 	}
 
-	/* ---------- Pantallas medianas ---------- */
-	@media (max-width: 1100px) {
-		.w-vivo {
-			display: none;
-		}
-	}
 
 	/* ---------- Móvil: pantalla de inicio y apps a pantalla completa ---------- */
 	@media (max-width: 720px) {
@@ -1344,13 +1282,9 @@ const fondos = ['brasas', 'rejilla', 'tinta'];
 			gap: 6px 2px;
 		}
 
-		.w-vivo {
-			display: block;
-			order: 3;
-		}
 
 		.w-siguiente {
-			order: 4;
+			order: 3;
 		}
 
 		.icono {

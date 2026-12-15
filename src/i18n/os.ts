@@ -3,7 +3,7 @@
 //
 //  El resto de textos (sobre mí, contacto, cómo trabajo con IA…) se
 //  comparten con la versión simple y están en src/i18n/ui.ts.
-//  {n} y {vivos} se sustituyen por el número de proyectos.
+//  {n} se sustituye por el número de proyectos.
 // =====================================================================
 import type { Idioma } from './ui';
 
@@ -12,7 +12,7 @@ const es = {
 		lineas: [
 			'Técnico Superior en DAM',
 			'Máster en Inteligencia Artificial y Big Data',
-			'{n} proyectos cargados · {vivos} en producción',
+			'{n} proyectos realizados',
 			'Asistentes de IA conectados',
 			'Revisión humana activada',
 		],
@@ -56,9 +56,6 @@ const es = {
 	barra: { sonidoOn: 'Activar sonidos', sonidoOff: 'Desactivar sonidos', ventanas: 'Ventanas abiertas' },
 	widgets: {
 		estado: 'Disponible para trabajar',
-		vivo: 'Proyectos en producción',
-		comprobando: 'comprobando…',
-		online: 'online',
 		siguiente: 'Siguiente proyecto',
 		siguienteTexto: 'Todavía no existe. ¿Lo construimos juntos?',
 		siguienteBoton: 'Empezar',
@@ -151,7 +148,7 @@ const en: TextosOS = {
 		lineas: [
 			'Cross-platform app development (DAM) graduate',
 			"Master's in Artificial Intelligence and Big Data",
-			'{n} projects loaded · {vivos} in production',
+			'{n} completed projects',
 			'AI assistants connected',
 			'Human review enabled',
 		],
@@ -195,9 +192,6 @@ const en: TextosOS = {
 	barra: { sonidoOn: 'Turn sounds on', sonidoOff: 'Turn sounds off', ventanas: 'Open windows' },
 	widgets: {
 		estado: 'Open to work',
-		vivo: 'Projects in production',
-		comprobando: 'checking…',
-		online: 'online',
 		siguiente: 'Next project',
 		siguienteTexto: "It doesn't exist yet. Shall we build it together?",
 		siguienteBoton: 'Start',
@@ -288,7 +282,7 @@ const de: TextosOS = {
 		lineas: [
 			'Staatlich geprüfter Entwickler für plattformübergreifende Anwendungen (DAM)',
 			'Master in Künstlicher Intelligenz und Big Data',
-			'{n} Projekte geladen · {vivos} im Live-Betrieb',
+			'{n} abgeschlossene Projekte',
 			'KI-Assistenten verbunden',
 			'Menschliche Prüfung aktiviert',
 		],
@@ -332,9 +326,6 @@ const de: TextosOS = {
 	barra: { sonidoOn: 'Töne einschalten', sonidoOff: 'Töne ausschalten', ventanas: 'Offene Fenster' },
 	widgets: {
 		estado: 'Offen für neue Aufgaben',
-		vivo: 'Projekte im Live-Betrieb',
-		comprobando: 'wird geprüft…',
-		online: 'online',
 		siguiente: 'Nächstes Projekt',
 		siguienteTexto: 'Es gibt es noch nicht. Bauen wir es zusammen?',
 		siguienteBoton: 'Loslegen',

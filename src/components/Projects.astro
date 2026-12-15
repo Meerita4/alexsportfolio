@@ -4,14 +4,13 @@ import { proyectos } from '../i18n/proyectos';
 
 const idioma = getIdioma(Astro.currentLocale);
 const t = textos[idioma].proyectos;
-const enVivo = proyectos.filter((p) => p.web).length;
 ---
 
 <section class="proyectos" id="proyectos">
 	<div class="contenedor">
 		<div class="cabecera reveal">
 			<h2 class="titulo-seccion">{t.titulo}</h2>
-			<p class="mono resumen">{proyectos.length} {t.proyectos} · {enVivo} {t.enProduccion}</p>
+			<p class="mono resumen">{proyectos.length} {t.proyectos} {t.realizados}</p>
 		</div>
 
 		<div class="rejilla">
