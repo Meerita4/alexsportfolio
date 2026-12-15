@@ -41,46 +41,41 @@ const t = useTextos(Astro.currentLocale).hero;
 				</div>
 			</div>
                     
-			<div class="hero-image">
-				<div class="image-container">
-					<div class="profile-image">
-						<picture>
-							<source srcset="/images/ale.webp" type="image/webp" />
-							<img
-								src="/images/ale.jpg"
-								alt={t.altFoto}
-								class="profile-img"
-								width="300"
-								height="300"
-								fetchpriority="high"
-							/>
-						</picture>
+			<div class="hero-visual">
+				<div class="profile-image">
+					<picture>
+						<source srcset="/images/ale.webp" type="image/webp" />
+						<img
+							src="/images/ale.jpg"
+							alt={t.altFoto}
+							class="profile-img"
+							width="300"
+							height="300"
+							fetchpriority="high"
+						/>
+					</picture>
+				</div>
+
+				<div class="terminal" role="img" aria-label={t.terminal.lineas.flatMap((l) => l.out).join('. ')}>
+					<div class="terminal-bar" aria-hidden="true">
+						<span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+						<span class="terminal-title">{t.terminal.titulo}</span>
 					</div>
-					<div class="floating-elements">
-						<div class="floating-element element-1">
-							<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-								<path d="M12 2L13.09 8.26L20 9L13.09 9.74L12 16L10.91 9.74L4 9L10.91 8.26L12 2Z" fill="currentColor"/>
-							</svg>
-						</div>
-						<div class="floating-element element-2">
-							<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-								<circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
-								<path d="M8 14s1.5 2 4 2 4-2 4-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-								<path d="M9 9h.01M15 9h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-							</svg>
-						</div>
-						<div class="floating-element element-3">
-							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-								<polygon points="12,2 15.09,8.26 22,9 17,14.74 18.18,21.02 12,17.77 5.82,21.02 7,14.74 2,9 8.91,8.26" fill="currentColor"/>
-							</svg>
-						</div>
+					<div class="terminal-body" aria-hidden="true">
+						{t.terminal.lineas.map((linea, i) => (
+							<div class="terminal-block" style={`--i: ${i}`}>
+								<p class="cmd"><span class="prompt">$</span> {linea.cmd}</p>
+								{linea.out.map((o) => <p class="out">{o}</p>)}
+							</div>
+						))}
+						<p class="cmd cursor-line" style={`--i: ${t.terminal.lineas.length}`}><span class="prompt">$</span> <span class="cursor"></span></p>
 					</div>
 				</div>
 			</div>
 		</div>
-		
+
 		<div class="scroll-indicator">
-			<a href="#sobre-mi" aria-label={t.siguiente}>
+			<a href="#perfil" aria-label={t.siguiente}>
 				<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
 					<path d="M7 13L12 18L17 13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 					<path d="M7 6L12 11L17 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -98,6 +93,42 @@ const t = useTextos(Astro.currentLocale).hero;
 		position: relative;
 		background: linear-gradient(135deg, var(--color-bg-primary) 0%, var(--color-bg-secondary) 100%);
 		padding-top: 80px; /* Espacio para la navegación fija */
+		overflow: hidden;
+		isolation: isolate;
+	}
+
+	/* Cuadrícula de fondo y brillo de color */
+	.hero::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background-image:
+			linear-gradient(var(--color-border) 1px, transparent 1px),
+			linear-gradient(90deg, var(--color-border) 1px, transparent 1px);
+		background-size: 48px 48px;
+		mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
+		-webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 30%, transparent 75%);
+		opacity: 0.6;
+	}
+
+	.hero::after {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		width: 620px;
+		height: 620px;
+		right: -120px;
+		top: 8%;
+		border-radius: 50%;
+		background: radial-gradient(circle, rgba(37, 99, 235, 0.16), rgba(245, 158, 11, 0.08) 45%, transparent 70%);
+		filter: blur(20px);
+		animation: glow 12s ease-in-out infinite alternate;
+	}
+
+	@keyframes glow {
+		from { transform: translate(0, 0) scale(1); }
+		to { transform: translate(-80px, 40px) scale(1.1); }
 	}
 
 	.hero-content {
@@ -183,70 +214,134 @@ const t = useTextos(Astro.currentLocale).hero;
 		flex-wrap: wrap;
 	}
 
-	.hero-image {
+	.hero-visual {
+		position: relative;
 		display: flex;
-		justify-content: center;
+		flex-direction: column;
 		align-items: center;
 		animation: fadeInRight 1s ease-out 0.3s both;
 	}
 
-	.image-container {
-		position: relative;
-	}
-
 	.profile-image {
-		animation: float 6s ease-in-out infinite;
 		position: relative;
 		z-index: 2;
+		align-self: flex-end;
+		margin-right: var(--space-xl);
 	}
 
 	.profile-img {
-		width: 300px;
-		height: 300px;
+		width: 190px;
+		height: 190px;
 		border-radius: 50%;
 		object-fit: cover;
-		border: 4px solid transparent;
 		background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
 		padding: 4px;
-		box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
-		transition: all var(--transition-normal);
+		box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+		display: block;
 	}
 
-	.profile-img:hover {
-		transform: scale(1.05);
-		box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+	/* Terminal */
+	.terminal {
+		position: relative;
+		z-index: 1;
+		width: 100%;
+		max-width: 500px;
+		margin-top: -48px;
+		background: #0d1117;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: var(--radius-xl);
+		box-shadow: 0 30px 60px -15px rgba(15, 23, 42, 0.45), 0 0 0 1px rgba(37, 99, 235, 0.15);
+		overflow: hidden;
+		font-family: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
+		font-size: 0.85rem;
+		text-align: left;
 	}
 
-	.floating-elements {
-		position: absolute;
-		top: 0;
-		left: 0;
-		right: 0;
-		bottom: 0;
+	.terminal-bar {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		padding: 0.7rem 1rem;
+		background: #161b22;
+		border-bottom: 1px solid rgba(255, 255, 255, 0.06);
 	}
 
-	.floating-element {
-		position: absolute;
-		color: var(--color-primary);
-		opacity: 0.7;
+	.dot {
+		width: 11px;
+		height: 11px;
+		border-radius: 50%;
 	}
 
-	.element-1 {
-		top: 20%;
-		right: 10%;
-		animation: float 4s ease-in-out infinite;
+	.dot.red { background: #ff5f57; }
+	.dot.yellow { background: #febc2e; }
+	.dot.green { background: #28c840; }
+
+	.terminal-title {
+		margin-left: 0.75rem;
+		color: #8b949e;
+		font-size: 0.75rem;
 	}
 
-	.element-2 {
-		bottom: 30%;
-		left: 15%;
-		animation: float 5s ease-in-out infinite reverse;
+	.terminal-body {
+		padding: 1.1rem 1.25rem 1.25rem;
+		padding-top: 2.4rem;
+		line-height: 1.65;
 	}
 
-	.element-3 {
-		top: 60%;
-		right: 20%;
-		animation: float 3s ease-in-out infinite;
+	.terminal-block,
+	.cursor-line {
+		opacity: 0;
+		animation: lineIn 0.4s ease-out forwards;
+		animation-delay: calc(0.6s + var(--i) * 0.7s);
+	}
+
+	.terminal-block + .terminal-block {
+		margin-top: 0.55rem;
+	}
+
+	.terminal p {
+		margin: 0;
+	}
+
+	.cmd {
+		color: #e6edf3;
+	}
+
+	.prompt {
+		color: #3fb950;
+		font-weight: 700;
+	}
+
+	.out {
+		color: #79c0ff;
+		padding-left: 1.1rem;
+		white-space: pre-wrap;
+	}
+
+	.terminal-block:last-of-type .out {
+		color: #3fb950;
+	}
+
+	.cursor-line {
+		margin-top: 0.55rem;
+	}
+
+	.cursor {
+		display: inline-block;
+		width: 8px;
+		height: 1.05em;
+		vertical-align: text-bottom;
+		background: #e6edf3;
+		animation: blink 1s steps(1) infinite;
+	}
+
+	@keyframes lineIn {
+		from { opacity: 0; transform: translateY(4px); }
+		to { opacity: 1; transform: none; }
+	}
+
+	@keyframes blink {
+		50% { opacity: 0; }
 	}
 
 	.scroll-indicator {
@@ -333,8 +428,18 @@ const t = useTextos(Astro.currentLocale).hero;
 			max-width: none;
 		}
 
-		.hero-image {
-			order: -1;
+		.profile-image {
+			align-self: center;
+			margin-right: 0;
+		}
+
+		.terminal {
+			margin-top: var(--space-lg);
+			font-size: 0.78rem;
+		}
+
+		.terminal-body {
+			padding-top: 1.1rem;
 		}
 
 		.scroll-indicator {
@@ -352,8 +457,8 @@ const t = useTextos(Astro.currentLocale).hero;
 		}
 
 		.profile-img {
-			width: 200px;
-			height: 200px;
+			width: 150px;
+			height: 150px;
 		}
 	}
 

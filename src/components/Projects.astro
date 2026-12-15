@@ -8,7 +8,7 @@ const t = textos[idioma].proyectos;
 
 <section id="proyectos" class="projects section">
 	<div class="container">
-		<h2 class="section-title reveal">{t.titulo}</h2>
+		<h2 class="section-title reveal"><span class="section-num">02.</span> {t.titulo}</h2>
 		<p class="section-subtitle reveal">
 			{t.subtitulo}
 		</p>
@@ -33,6 +33,7 @@ const t = textos[idioma].proyectos;
 							<h3>{p.titulo}</h3>
 							{p.destacado && <span class="project-featured-badge">{t.destacado}</span>}
 							{p.enDesarrollo && <span class="project-status-badge in-progress">{t.enDesarrollo}</span>}
+							{p.web && <span class="project-live"><span class="live-dot" aria-hidden="true"></span>{t.enProduccion}</span>}
 						</div>
 						<p class="project-kicker">{p.resumen[idioma]}</p>
 						<p class="project-description">{p.descripcion[idioma]}</p>
@@ -75,7 +76,60 @@ const t = textos[idioma].proyectos;
 	</div>
 </section>
 
+<script>
+	// Brillo que sigue al ratón dentro de cada tarjeta de proyecto
+	document.querySelectorAll<HTMLElement>('.project-card').forEach((card) => {
+		card.addEventListener('pointermove', (e) => {
+			const r = card.getBoundingClientRect();
+			card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+			card.style.setProperty('--my', `${e.clientY - r.top}px`);
+		});
+	});
+</script>
+
 <style>
+	.project-card::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity var(--transition-normal);
+		background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(37, 99, 235, 0.12), transparent 60%);
+	}
+
+	.project-card:hover::after {
+		opacity: 1;
+	}
+
+	.project-live {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		font-size: 0.75rem;
+		font-weight: 600;
+		color: #16a34a;
+		background: rgba(22, 163, 74, 0.1);
+		border: 1px solid rgba(22, 163, 74, 0.25);
+		padding: 0.15rem 0.55rem;
+		border-radius: 999px;
+	}
+
+	.live-dot {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: #22c55e;
+		box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6);
+		animation: pulso 2s infinite;
+	}
+
+	@keyframes pulso {
+		70% { box-shadow: 0 0 0 7px rgba(34, 197, 94, 0); }
+		100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+	}
+
 	.projects {
 		background: var(--color-bg-primary);
 	}
@@ -99,7 +153,7 @@ const t = textos[idioma].proyectos;
 		box-shadow: var(--shadow-md);
 		transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 		position: relative;
-		grid-column: span 6;
+		grid-column: span 4;
 	}
 
 	.project-card:hover {
@@ -204,9 +258,14 @@ const t = textos[idioma].proyectos;
 
 	.project-header {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
+		gap: var(--space-sm);
 		margin-bottom: var(--space-md);
+	}
+
+	.project-header h3 {
+		margin-right: auto;
 	}
 
 	.project-header h3 {

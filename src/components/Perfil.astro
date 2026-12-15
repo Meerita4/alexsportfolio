@@ -1,0 +1,255 @@
+---
+// Franja "Mi perfil en 30 segundos": lo esencial para una empresa de un vistazo,
+// con una cinta animada de tecnologías. Los números salen de los datos reales
+// (proyectos publicados y experiencia), así se actualizan solos.
+import { getIdioma, textos } from '../i18n/ui';
+import { proyectos } from '../i18n/proyectos';
+
+const idioma = getIdioma(Astro.currentLocale);
+const todo = textos[idioma];
+const t = todo.empresas;
+
+const websPublicadas = proyectos.filter((p) => p.web).length;
+const empresas = todo.sobreMi.trabajos.length;
+
+const tecnologias = [
+	'TypeScript', 'React', 'Astro', 'Next.js', 'Node.js', 'Flutter', 'Dart', 'Supabase',
+	'PostgreSQL', 'Python', 'Machine Learning', 'GenAI', 'LLMs', 'Big Data', 'Tailwind CSS', 'Git',
+];
+---
+
+<section id="perfil" class="perfil" aria-labelledby="perfil-titulo">
+	<div class="marquee" aria-label={todo.stack}>
+		<ul class="marquee-track">
+			{[...tecnologias, ...tecnologias].map((tec, i) => (
+				<li aria-hidden={i >= tecnologias.length ? 'true' : undefined}>{tec}</li>
+			))}
+		</ul>
+	</div>
+
+	<div class="container">
+		<div class="perfil-card reveal">
+			<div class="perfil-intro">
+				<span class="perfil-etiqueta">{t.etiqueta}</span>
+				<h2 id="perfil-titulo">{t.titulo}</h2>
+				<ul class="perfil-puntos">
+					{t.puntos.map((punto) => <li>{punto}</li>)}
+				</ul>
+			</div>
+
+			<dl class="perfil-datos">
+				<div class="dato">
+					<dt>{t.webs}</dt>
+					<dd>{websPublicadas}</dd>
+				</div>
+				<div class="dato">
+					<dt>{t.trabajos}</dt>
+					<dd>{empresas}</dd>
+				</div>
+				<div class="dato">
+					<dt>{t.master}</dt>
+					<dd>IA</dd>
+				</div>
+				<div class="dato">
+					<dt>{t.dam}</dt>
+					<dd>DAM</dd>
+				</div>
+			</dl>
+		</div>
+	</div>
+</section>
+
+<style>
+	.perfil {
+		background: var(--color-bg-secondary);
+		padding-bottom: var(--space-3xl);
+	}
+
+	/* Cinta de tecnologías */
+	.marquee {
+		overflow: hidden;
+		border-top: 1px solid var(--color-border);
+		border-bottom: 1px solid var(--color-border);
+		background: var(--color-bg-primary);
+		padding: 0.9rem 0;
+		mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+		-webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+	}
+
+	.marquee-track {
+		display: flex;
+		width: max-content;
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		animation: desplazar 40s linear infinite;
+	}
+
+	.marquee:hover .marquee-track {
+		animation-play-state: paused;
+	}
+
+	.marquee-track li {
+		display: flex;
+		align-items: center;
+		padding: 0 1.5rem;
+		font-weight: 600;
+		font-size: 0.95rem;
+		color: var(--color-text-secondary);
+		white-space: nowrap;
+	}
+
+	.marquee-track li::after {
+		content: '';
+		width: 6px;
+		height: 6px;
+		margin-left: 3rem;
+		border-radius: 50%;
+		background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+	}
+
+	@keyframes desplazar {
+		to { transform: translateX(-50%); }
+	}
+
+	/* Tarjeta de perfil */
+	.perfil-card {
+		margin-top: var(--space-3xl);
+		display: grid;
+		grid-template-columns: 1.1fr 1fr;
+		gap: var(--space-2xl);
+		align-items: center;
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-xl);
+		padding: var(--space-2xl);
+		box-shadow: var(--shadow-md);
+		position: relative;
+		overflow: hidden;
+	}
+
+	.perfil-card::before {
+		content: '';
+		position: absolute;
+		inset: 0 0 auto 0;
+		height: 4px;
+		background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+	}
+
+	.perfil-etiqueta {
+		display: inline-block;
+		font-size: 0.8rem;
+		font-weight: 700;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--color-primary);
+		margin-bottom: var(--space-sm);
+	}
+
+	.perfil-intro h2 {
+		font-size: 2rem;
+		line-height: 1.2;
+		margin-bottom: var(--space-lg);
+		color: var(--color-text-primary);
+	}
+
+	.perfil-puntos {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: var(--space-sm);
+	}
+
+	.perfil-puntos li {
+		display: flex;
+		gap: 0.6rem;
+		align-items: baseline;
+		color: var(--color-text-secondary);
+		font-size: 1.05rem;
+	}
+
+	.perfil-puntos li::before {
+		content: '→';
+		color: var(--color-primary);
+		font-weight: 700;
+	}
+
+	.perfil-datos {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: var(--space-md);
+		margin: 0;
+	}
+
+	.dato {
+		display: flex;
+		flex-direction: column-reverse;
+		justify-content: flex-end;
+		background: var(--color-bg-secondary);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		padding: var(--space-lg);
+		transition: transform var(--transition-fast), border-color var(--transition-fast);
+	}
+
+	.dato:hover {
+		transform: translateY(-3px);
+		border-color: var(--color-primary);
+	}
+
+	.dato dd {
+		margin: 0 0 0.25rem;
+		font-size: 2.25rem;
+		font-weight: 800;
+		line-height: 1;
+		background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+		background-clip: text;
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+	}
+
+	.dato dt {
+		font-size: 0.9rem;
+		line-height: 1.35;
+		color: var(--color-text-secondary);
+	}
+
+	@media (max-width: 900px) {
+		.perfil-card {
+			grid-template-columns: 1fr;
+			padding: var(--space-xl);
+		}
+	}
+
+	@media (max-width: 480px) {
+		.perfil-intro h2 {
+			font-size: 1.6rem;
+		}
+
+		.perfil-card {
+			padding: var(--space-lg);
+		}
+
+		.dato {
+			padding: var(--space-md);
+		}
+
+		.dato dd {
+			font-size: 1.8rem;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.marquee-track {
+			animation: none;
+			flex-wrap: wrap;
+			width: auto;
+			justify-content: center;
+		}
+
+		.marquee-track li[aria-hidden='true'] {
+			display: none;
+		}
+	}
+</style>
