@@ -61,6 +61,11 @@ const es = {
 		siguienteTexto: 'Todavía no existe. ¿Lo construimos juntos?',
 		siguienteBoton: 'Empezar',
 	},
+	movil: {
+		intro: 'Webs y apps full stack con IA, revisadas línea a línea antes de llegar a producción.',
+		dock: 'Accesos rápidos',
+	},
+
 	bienvenida: {
 		hola: 'Hola, soy Alejandro.',
 		texto:
@@ -203,6 +208,11 @@ const en: TextosOS = {
 		siguienteTexto: "It doesn't exist yet. Shall we build it together?",
 		siguienteBoton: 'Start',
 	},
+	movil: {
+		intro: 'Full stack websites and apps built with AI, reviewed line by line before they reach production.',
+		dock: 'Quick access',
+	},
+
 	bienvenida: {
 		hola: "Hi, I'm Alejandro.",
 		texto:
@@ -343,6 +353,11 @@ const de: TextosOS = {
 		siguienteTexto: 'Es gibt es noch nicht. Bauen wir es zusammen?',
 		siguienteBoton: 'Loslegen',
 	},
+	movil: {
+		intro: 'Full-Stack-Websites und -Apps mit KI, Zeile für Zeile geprüft, bevor sie live gehen.',
+		dock: 'Schnellzugriff',
+	},
+
 	bienvenida: {
 		hola: 'Hallo, ich bin Alejandro.',
 		texto:
