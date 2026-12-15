@@ -12,7 +12,11 @@ const t = useTextos(Astro.currentLocale).hero;
 				</h1>
 				<p class="hero-role">{t.rol}</p>
 				<p class="hero-subtitle">
-					{t.subtitulo}
+					<span class="sr-only">{t.construyo} {t.rotativas.join(', ')}.</span>
+					<span aria-hidden="true">
+						{t.construyo}<br />
+						<span class="rotativa" data-frases={JSON.stringify(t.rotativas)}>{t.rotativas[0]}</span><span class="caret"></span>
+					</span>
 				</p>
 				<p class="hero-description">
 					{t.descripcion}
@@ -85,7 +89,68 @@ const t = useTextos(Astro.currentLocale).hero;
 	</div>
 </section>
 
+<script>
+	// Frases que se escriben y se borran solas en la portada
+	const el = document.querySelector<HTMLElement>('.rotativa');
+	const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	if (el && !quieto) {
+		const frases: string[] = JSON.parse(el.dataset.frases ?? '[]');
+		let i = 0;
+		let n = frases[0].length;
+		let borrando = true;
+		const paso = () => {
+			const frase = frases[i];
+			if (borrando) {
+				n--;
+				if (n === 0) { borrando = false; i = (i + 1) % frases.length; }
+			} else {
+				n++;
+				if (n === frases[i].length) { borrando = true; el.textContent = frases[i]; return setTimeout(paso, 2200); }
+			}
+			el.textContent = (borrando ? frase : frases[i]).slice(0, n);
+			setTimeout(paso, borrando ? 35 : 70);
+		};
+		setTimeout(paso, 2600);
+	}
+</script>
+
 <style>
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+
+	.rotativa {
+		background: linear-gradient(90deg, var(--color-primary), #8b5cf6, var(--color-secondary), var(--color-primary));
+		background-size: 200% auto;
+		background-clip: text;
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+		animation: brillo 6s linear infinite;
+	}
+
+	.caret {
+		display: inline-block;
+		width: 3px;
+		height: 0.95em;
+		margin-left: 4px;
+		vertical-align: -0.08em;
+		background: var(--color-primary);
+		animation: parpadeo 1s steps(1) infinite;
+	}
+
+	@keyframes brillo {
+		to { background-position: 200% center; }
+	}
+
+	@keyframes parpadeo {
+		50% { opacity: 0; }
+	}
+
 	.hero {
 		min-height: 100vh;
 		display: flex;
@@ -172,12 +237,14 @@ const t = useTextos(Astro.currentLocale).hero;
 	}
 
 	.hero-subtitle {
-		font-size: 1.4rem;
-		line-height: 1.45;
+		font-size: 2.1rem;
+		line-height: 1.2;
 		color: var(--color-text-primary);
 		margin-bottom: var(--space-lg);
-		font-weight: 500;
-		max-width: 540px;
+		font-weight: 700;
+		letter-spacing: -0.01em;
+		max-width: 560px;
+		min-height: 2.4em; /* reserva dos líneas para que no salte al escribir */
 	}
 
 	.hero-social {
@@ -420,7 +487,8 @@ const t = useTextos(Astro.currentLocale).hero;
 		}
 
 		.hero-subtitle {
-			font-size: 1.15rem;
+			font-size: 1.6rem;
+			min-height: 3.6em;
 		}
 
 		.hero-description {
