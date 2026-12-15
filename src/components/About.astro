@@ -76,6 +76,20 @@ const t = useTextos(Astro.currentLocale).sobreMi;
 			</div>
 		</div>
 		
+		<div class="ai-work reveal">
+			<h3>{t.ia.titulo}</h3>
+			<p class="ai-intro">{t.ia.intro}</p>
+			<div class="ai-grid">
+				{t.ia.puntos.map((punto, i) => (
+					<div class="ai-card">
+						<span class="ai-number" aria-hidden="true">0{i + 1}</span>
+						<h4>{punto.titulo}</h4>
+						<p>{punto.texto}</p>
+					</div>
+				))}
+			</div>
+		</div>
+
 		<div class="experience-timeline">
 			<h3>{t.experiencia}</h3>
 			<div class="timeline">
@@ -174,6 +188,64 @@ const t = useTextos(Astro.currentLocale).sobreMi;
 		background: var(--color-primary);
 		color: white;
 		transform: translateY(-2px);
+	}
+
+	.ai-work {
+		margin-top: var(--space-3xl);
+		text-align: center;
+	}
+
+	.ai-work h3 {
+		margin-bottom: var(--space-md);
+		color: var(--color-text-primary);
+	}
+
+	.ai-intro {
+		max-width: 680px;
+		margin: 0 auto var(--space-xl);
+		font-size: 1.125rem;
+		line-height: 1.7;
+	}
+
+	.ai-grid {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: var(--space-lg);
+		text-align: left;
+	}
+
+	.ai-card {
+		background: var(--color-surface);
+		padding: var(--space-lg);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--shadow-sm);
+		border-top: 3px solid var(--color-primary);
+		transition: all var(--transition-fast);
+	}
+
+	.ai-card:hover {
+		transform: translateY(-5px);
+		box-shadow: var(--shadow-md);
+	}
+
+	.ai-number {
+		display: block;
+		color: var(--color-primary);
+		font-weight: 700;
+		font-size: 0.875rem;
+		margin-bottom: var(--space-sm);
+	}
+
+	.ai-card h4 {
+		color: var(--color-text-primary);
+		margin-bottom: var(--space-sm);
+	}
+
+	.ai-card p {
+		color: var(--color-text-secondary);
+		font-size: 0.95rem;
+		line-height: 1.6;
+		margin: 0;
 	}
 
 	.experience-timeline {
@@ -277,6 +349,10 @@ const t = useTextos(Astro.currentLocale).sobreMi;
 			gap: var(--space-2xl);
 		}
 
+
+		.ai-grid {
+			grid-template-columns: 1fr;
+		}
 
 		.timeline::before {
 			left: 20px;

@@ -71,6 +71,24 @@ const es = {
 			'Máster en Inteligencia Artificial y Big Data',
 			'Técnico Superior en Desarrollo de Aplicaciones Multiplataforma (DAM)',
 		],
+		ia: {
+			titulo: 'Cómo trabajo con IA',
+			intro: 'La IA forma parte de mi forma de trabajar de principio a fin. No la uso para ir más rápido a costa de la calidad, sino para dedicar más tiempo a lo que importa.',
+			puntos: [
+				{
+					titulo: 'Desarrollo asistido por IA',
+					texto: 'Uso asistentes de IA para planificar, programar, revisar y probar código. Reviso todo lo que generan y las decisiones de arquitectura las tomo yo.',
+				},
+				{
+					titulo: 'IA dentro de los productos',
+					texto: 'Integro modelos de lenguaje y APIs de IA en webs y apps cuando resuelven un problema real del cliente: automatizar tareas, resumir información o responder preguntas.',
+				},
+				{
+					titulo: 'Datos y modelos',
+					texto: 'Gracias al máster en IA y Big Data entiendo lo que hay detrás: cómo se preparan los datos, cómo se entrena un modelo y cómo se mide si funciona de verdad.',
+				},
+			],
+		},
 		experiencia: 'Experiencia',
 		trabajos: [
 			{
@@ -169,6 +187,24 @@ const en: Textos = {
 			"Master's degree in Artificial Intelligence and Big Data",
 			'Higher Technician in Cross-Platform Application Development (DAM)',
 		],
+		ia: {
+			titulo: 'How I work with AI',
+			intro: "AI is part of how I work from start to finish. I don't use it to go faster at the expense of quality, but to spend more time on what matters.",
+			puntos: [
+				{
+					titulo: 'AI-assisted development',
+					texto: 'I use AI assistants to plan, write, review and test code. I review everything they produce, and I make the architecture decisions myself.',
+				},
+				{
+					titulo: 'AI inside products',
+					texto: "I build language models and AI APIs into websites and apps when they solve a real problem for the client: automating tasks, summarising information or answering questions.",
+				},
+				{
+					titulo: 'Data and models',
+					texto: "My master's in AI and Big Data means I understand what's behind it: how data is prepared, how a model is trained and how to measure whether it really works.",
+				},
+			],
+		},
 		experiencia: 'Experience',
 		trabajos: [
 			{
@@ -265,6 +301,24 @@ const de: Textos = {
 			'Master in Künstlicher Intelligenz und Big Data',
 			'Staatlich anerkannte Ausbildung in plattformübergreifender Anwendungsentwicklung (DAM)',
 		],
+		ia: {
+			titulo: 'Wie ich mit KI arbeite',
+			intro: 'KI ist von Anfang bis Ende Teil meiner Arbeitsweise. Ich nutze sie nicht, um auf Kosten der Qualität schneller zu sein, sondern um mehr Zeit für das Wesentliche zu haben.',
+			puntos: [
+				{
+					titulo: 'KI-gestützte Entwicklung',
+					texto: 'Ich nutze KI-Assistenten, um Code zu planen, zu schreiben, zu prüfen und zu testen. Ich prüfe alles, was sie erzeugen, und treffe die Architekturentscheidungen selbst.',
+				},
+				{
+					titulo: 'KI in Produkten',
+					texto: 'Ich integriere Sprachmodelle und KI-APIs in Websites und Apps, wenn sie ein echtes Problem lösen: Aufgaben automatisieren, Informationen zusammenfassen oder Fragen beantworten.',
+				},
+				{
+					titulo: 'Daten und Modelle',
+					texto: 'Dank meines Masters in KI und Big Data verstehe ich, was dahintersteckt: wie Daten aufbereitet werden, wie ein Modell trainiert wird und wie man misst, ob es wirklich funktioniert.',
+				},
+			],
+		},
 		experiencia: 'Berufserfahrung',
 		trabajos: [
 			{
