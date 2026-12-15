@@ -1,5 +1,5 @@
 ---
-import { useTextos } from '../i18n/ui';
+import { getIdioma, useTextos } from '../i18n/ui';
 import { contacto } from '../i18n/datos';
 const t = useTextos(Astro.currentLocale).hero;
 const stack = ['Astro', 'Next.js', 'Supabase', 'Flutter'];
@@ -21,7 +21,7 @@ const stack = ['Astro', 'Next.js', 'Supabase', 'Flutter'];
 			<div class="acciones entra" style="--d: 0.44s">
 				<a href="#proyectos" class="boton boton-claro" data-magnetic>{t.verProyectos} <span aria-hidden="true">↓</span></a>
 				<a href="#contacto" class="boton" data-magnetic>{t.contactar}</a>
-				<a href={contacto.cv} class="boton" download data-magnetic>{t.cv} <span aria-hidden="true">↓</span></a>
+				<a href={contacto.cv[getIdioma(Astro.currentLocale)]} class="boton" download data-magnetic>{t.cv} <span aria-hidden="true">↓</span></a>
 			</div>
 		</div>
 

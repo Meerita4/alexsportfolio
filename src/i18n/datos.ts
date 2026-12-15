@@ -6,7 +6,12 @@ export const contacto = {
 	github: 'https://github.com/Meerita4',
 	linkedin: 'https://www.linkedin.com/in/alejandro-rodriguez-mera-80683a338/',
 	formspree: 'https://formspree.io/f/xwprpnyq',
-	cv: '/cv/CV_AlejandroRodriguezMera.pdf',
+	/** CV por idioma: en alemán se ofrece el de inglés. */
+	cv: {
+		es: '/cv/CV_AlejandroRodriguezMera.pdf',
+		en: '/cv/CV_AlejandroRodriguezMera_EN.pdf',
+		de: '/cv/CV_AlejandroRodriguezMera_EN.pdf',
+	},
 };
 
 export const tecnologias = {

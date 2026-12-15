@@ -4,17 +4,19 @@ import { textosOS } from '../../../i18n/os';
 import { getIdioma } from '../../../i18n/ui';
 import { contacto } from '../../../i18n/datos';
 
-const t = textosOS[getIdioma(Astro.currentLocale)].cv;
+const idioma = getIdioma(Astro.currentLocale);
+const t = textosOS[idioma].cv;
+const archivo = contacto.cv[idioma];
 ---
 
 <div class="cv" data-cv>
 	<div class="cv-barra">
-		<span class="mono cv-nombre">CV_AlejandroRodriguezMera.pdf</span>
+		<span class="mono cv-nombre">{archivo.split('/').pop()}</span>
 		{t.nota && <span class="cv-nota">{t.nota}</span>}
-		<a class="boton" href={contacto.cv} target="_blank" rel="noopener">{t.pestana} ↗</a>
-		<a class="boton boton-claro" href={contacto.cv} download>{t.descargar} ↓</a>
+		<a class="boton" href={archivo} target="_blank" rel="noopener">{t.pestana} ↗</a>
+		<a class="boton boton-claro" href={archivo} download>{t.descargar} ↓</a>
 	</div>
-	<iframe data-src={`${contacto.cv}#view=FitH`} title="CV Alejandro Rodríguez Mera"></iframe>
+	<iframe data-src={`${archivo}#view=FitH`} title="CV Alejandro Rodríguez Mera"></iframe>
 </div>
 
 <style>

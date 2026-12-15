@@ -124,7 +124,6 @@ const es = {
 		trayectoria: 'Trayectoria',
 		trabajos: [
 			{ fecha: 'mar — jun 2025', puesto: 'Técnico programador (prácticas) · apps con Flutter', donde: 'Grupo Solutia' },
-			{ fecha: '2024 — 2025', puesto: 'Desarrollador Full Stack', donde: 'Soro Solutions' },
 		],
 		formacion: 'Formación',
 		estudios: [
@@ -191,7 +190,7 @@ const en: Textos = {
 		descDespues: 'and I review every line before it reaches production.',
 		verProyectos: 'See projects',
 		contactar: 'Get in touch',
-		cv: 'Download CV (Spanish)',
+		cv: 'Download CV',
 		altFoto: 'Alejandro Rodríguez Mera, full stack developer',
 		stack: 'stack.current',
 	},
@@ -250,7 +249,6 @@ const en: Textos = {
 		trayectoria: 'Experience',
 		trabajos: [
 			{ fecha: 'Mar — Jun 2025', puesto: 'Programmer (internship) · Flutter apps', donde: 'Grupo Solutia' },
-			{ fecha: '2024 — 2025', puesto: 'Full Stack Developer', donde: 'Soro Solutions' },
 		],
 		formacion: 'Education',
 		estudios: [
@@ -315,7 +313,7 @@ const de: Textos = {
 		descDespues: 'und prüfe jede Zeile, bevor sie live geht.',
 		verProyectos: 'Projekte ansehen',
 		contactar: 'Kontakt',
-		cv: 'Lebenslauf herunterladen (Spanisch)',
+		cv: 'Lebenslauf herunterladen (Englisch)',
 		altFoto: 'Alejandro Rodríguez Mera, Full-Stack-Entwickler',
 		stack: 'stack.aktuell',
 	},
@@ -374,7 +372,6 @@ const de: Textos = {
 		trayectoria: 'Berufserfahrung',
 		trabajos: [
 			{ fecha: 'März — Juni 2025', puesto: 'Programmierer (Praktikum) · Flutter-Apps', donde: 'Grupo Solutia' },
-			{ fecha: '2024 — 2025', puesto: 'Full-Stack-Entwickler', donde: 'Soro Solutions' },
 		],
 		formacion: 'Ausbildung',
 		estudios: [

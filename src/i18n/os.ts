@@ -268,7 +268,7 @@ const en: TextosOS = {
 	cv: {
 		descargar: 'Download',
 		pestana: 'Open in a new tab',
-		nota: 'My CV is currently in Spanish.',
+		nota: '',
 	},
 	papelera: {
 		intro: 'This is where earlier versions of this portfolio ended up.',
@@ -408,7 +408,7 @@ const de: TextosOS = {
 	cv: {
 		descargar: 'Herunterladen',
 		pestana: 'In neuem Tab öffnen',
-		nota: 'Mein Lebenslauf ist derzeit auf Spanisch.',
+		nota: 'Mein Lebenslauf ist auf Englisch.',
 	},
 	papelera: {
 		intro: 'Hier sind frühere Versionen dieses Portfolios gelandet.',
