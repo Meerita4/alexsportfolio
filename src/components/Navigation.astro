@@ -4,342 +4,338 @@ import { getIdioma, idiomas, rutaIdioma, textos, type Idioma } from '../i18n/ui'
 const idioma = getIdioma(Astro.currentLocale);
 const t = textos[idioma].nav;
 const lista = Object.keys(idiomas) as Idioma[];
+const enlaces = [
+	{ href: '#proyectos', texto: t.proyectos },
+	{ href: '#como-trabajo', texto: t.comoTrabajo },
+	{ href: '#sobre-mi', texto: t.sobreMi },
+	{ href: '#contacto', texto: t.contacto },
+];
 ---
 
-<nav class="navbar">
-	<div class="container">
-		<div class="nav-content">
-			<a href={rutaIdioma(idioma)} class="logo">
-				<span class="logo-text">Alejandro</span>
-			</a>
+<header class="nav entra">
+	<div class="contenedor nav-fila">
+		<a href={rutaIdioma(idioma)} class="logo" aria-label="Alejandro Rodríguez Mera">AR<span>.</span></a>
 
-			<ul class="nav-links">
-				<li><a href="#inicio">{t.inicio}</a></li>
-				<li><a href="#sobre-mi">{t.sobreMi}</a></li>
-				<li><a href="#proyectos">{t.proyectos}</a></li>
-				<li><a href="#contacto">{t.contacto}</a></li>
-			</ul>
+		<nav class="nav-enlaces" id="menu" aria-label="Principal">
+			{enlaces.map((e) => <a href={e.href}>{e.texto}</a>)}
+		</nav>
 
-			<div class="nav-actions">
-				<details class="lang-menu">
-					<summary aria-label={t.idioma}>
-						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-						<span>{idiomas[idioma].corto}</span>
-						<svg class="chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-					</summary>
-					<ul class="lang-list">
-						{lista.map((codigo) => (
-							<li>
-								<a
-									href={rutaIdioma(codigo)}
-									hreflang={codigo}
-									lang={codigo}
-									data-idioma={codigo}
-									aria-current={codigo === idioma ? 'true' : undefined}
-								>
-									<span aria-hidden="true">{idiomas[codigo].bandera}</span>
-									{idiomas[codigo].nombre}
-								</a>
-							</li>
-						))}
-					</ul>
-				</details>
+		<div class="nav-extra">
+			<button type="button" class="tecla-terminal mono" data-abrir-terminal aria-label={t.terminal}>
+				<span class="solo-escritorio">{t.pulsa}</span> <kbd>/</kbd> <span class="solo-escritorio">{t.paraTerminal}</span>
+				<span class="solo-movil" aria-hidden="true">›_</span>
+			</button>
 
-				<button class="theme-toggle" type="button" data-label-oscuro={t.temaOscuro} data-label-claro={t.temaClaro} aria-label={t.temaOscuro}>
-					<svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-					<svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-				</button>
-
-				<button class="menu-toggle" type="button" aria-label={t.abrirMenu} aria-expanded="false">
-					<span></span>
-					<span></span>
-					<span></span>
-				</button>
+			<div class="idiomas mono" role="group" aria-label={t.idioma}>
+				{lista.map((l) => (
+					<a
+						href={rutaIdioma(l)}
+						hreflang={l}
+						lang={l}
+						data-idioma={l}
+						aria-current={l === idioma ? 'page' : undefined}
+						title={idiomas[l].nombre}
+					>{idiomas[l].corto}</a>
+				))}
 			</div>
+
+			<button type="button" class="sonido" data-sonido aria-pressed="false" aria-label={t.sonidoOn} data-on={t.sonidoOn} data-off={t.sonidoOff}>
+				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M11 5 6 9H3v6h3l5 4V5z" />
+					<path class="ondas" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
+					<path class="mute" d="m16 9 5 6m0-6-5 6" />
+				</svg>
+			</button>
+
+			<button type="button" class="hamburguesa" aria-controls="menu" aria-expanded="false" aria-label={t.abrirMenu} data-abrir={t.abrirMenu} data-cerrar={t.cerrarMenu}>
+				<span></span><span></span>
+			</button>
 		</div>
 	</div>
-</nav>
+</header>
 
 <style>
-	.navbar {
+	.nav {
 		position: fixed;
 		top: 0;
 		left: 0;
 		right: 0;
-		background: var(--color-nav-bg);
-		backdrop-filter: blur(10px);
-		border-bottom: 1px solid var(--color-border);
 		z-index: 1000;
-		transition: all var(--transition-fast);
+		background: rgba(9, 9, 11, 0.72);
+		backdrop-filter: blur(14px);
+		-webkit-backdrop-filter: blur(14px);
+		border-bottom: 1px solid transparent;
+		transition: border-color 0.3s;
 	}
 
-	.nav-content {
+	.nav.con-scroll {
+		border-bottom-color: var(--line);
+	}
+
+	.nav-fila {
+		height: 76px;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding: var(--space-md) 0;
+		gap: 1.5rem;
 	}
 
 	.logo {
-		font-size: 1.5rem;
+		font-size: 1.15rem;
 		font-weight: 700;
-		color: var(--color-primary);
-		text-decoration: none;
+		letter-spacing: -0.02em;
 	}
 
-	.logo-text {
-		background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
-		background-clip: text;
-		-webkit-background-clip: text;
-		-webkit-text-fill-color: transparent;
+	.logo span {
+		color: var(--accent);
 	}
 
-	.nav-links {
+	.nav-enlaces {
 		display: flex;
-		list-style: none;
-		gap: var(--space-xl);
-		margin: 0;
-		padding: 0;
+		gap: 2.25rem;
+		font-size: 0.95rem;
+		color: var(--muted);
 	}
 
-	.nav-links a {
-		color: var(--color-text-primary);
-		font-weight: 500;
+	.nav-enlaces a {
 		position: relative;
-		transition: color var(--transition-fast);
+		transition: color 0.2s;
 	}
 
-	.nav-links a:hover {
-		color: var(--color-primary);
-	}
-
-	.nav-links a::after {
+	.nav-enlaces a::after {
 		content: '';
 		position: absolute;
-		bottom: -5px;
 		left: 0;
-		width: 0;
-		height: 2px;
-		background: var(--color-primary);
-		transition: width var(--transition-fast);
+		right: 0;
+		bottom: -4px;
+		height: 1px;
+		background: var(--accent);
+		transform: scaleX(0);
+		transform-origin: left;
+		transition: transform 0.35s var(--ease);
 	}
 
-	.nav-links a:hover::after {
-		width: 100%;
+	.nav-enlaces a:hover {
+		color: var(--text);
 	}
 
-	.nav-actions {
+	.nav-enlaces a:hover::after {
+		transform: scaleX(1);
+	}
+
+	.nav-extra {
 		display: flex;
 		align-items: center;
-		gap: var(--space-sm);
+		gap: 1rem;
 	}
 
-	.lang-menu {
-		position: relative;
+	.tecla-terminal {
+		font-size: 0.75rem;
+		color: var(--muted);
+		background: transparent;
+		border: 1px solid var(--line-2);
+		border-radius: 6px;
+		padding: 0.4rem 0.6rem;
+		cursor: pointer;
+		transition: color 0.2s, border-color 0.2s;
 	}
 
-	.lang-menu summary,
-	.theme-toggle {
+	.tecla-terminal:hover {
+		color: var(--text);
+		border-color: var(--text);
+	}
+
+	kbd {
+		font-family: var(--mono);
+		color: var(--text);
+	}
+
+	.solo-movil {
+		display: none;
+		color: var(--text);
+	}
+
+	.idiomas {
+		display: flex;
+		gap: 0.15rem;
+		font-size: 0.75rem;
+	}
+
+	.idiomas a {
+		padding: 0.3rem 0.4rem;
+		border-radius: 4px;
+		color: var(--muted);
+		transition: color 0.2s;
+	}
+
+	.idiomas a:hover,
+	.idiomas a[aria-current] {
+		color: var(--text);
+	}
+
+	.idiomas a[aria-current] {
+		box-shadow: inset 0 -1px 0 var(--accent);
+	}
+
+	.sonido,
+	.hamburguesa {
 		display: inline-flex;
 		align-items: center;
-		gap: 0.35rem;
-		height: 38px;
-		padding: 0 0.7rem;
-		border-radius: 999px;
-		border: 1px solid var(--color-border);
-		background: var(--color-surface);
-		color: var(--color-text-primary);
-		font: inherit;
-		font-size: 0.875rem;
-		font-weight: 600;
-		cursor: pointer;
-		list-style: none;
-		transition: border-color var(--transition-fast), color var(--transition-fast);
-	}
-
-	.theme-toggle {
-		width: 38px;
-		padding: 0;
 		justify-content: center;
+		width: 36px;
+		height: 36px;
+		border: none;
+		border-radius: 50%;
+		background: transparent;
+		color: var(--muted);
+		cursor: pointer;
+		transition: color 0.2s, background 0.2s;
 	}
 
-	.lang-menu summary::-webkit-details-marker {
+	.sonido:hover {
+		color: var(--text);
+		background: var(--surface-2);
+	}
+
+	.sonido .ondas {
 		display: none;
 	}
 
-	.lang-menu summary:hover,
-	.theme-toggle:hover {
-		border-color: var(--color-primary);
-		color: var(--color-primary);
+	:global(html[data-sonido='on']) .sonido {
+		color: var(--accent);
 	}
 
-	.lang-menu .chevron {
-		transition: transform var(--transition-fast);
-	}
-
-	.lang-menu[open] .chevron {
-		transform: rotate(180deg);
-	}
-
-	.lang-list {
-		position: absolute;
-		right: 0;
-		top: calc(100% + 8px);
-		min-width: 160px;
-		list-style: none;
-		margin: 0;
-		padding: 0.4rem;
-		background: var(--color-surface);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-lg);
-		box-shadow: var(--shadow-lg);
-		z-index: 10;
-	}
-
-	.lang-list a {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		padding: 0.5rem 0.75rem;
-		border-radius: var(--radius-md);
-		color: var(--color-text-primary);
-		font-size: 0.95rem;
-	}
-
-	.lang-list a:hover {
-		background: var(--color-bg-tertiary);
-		color: var(--color-primary);
-	}
-
-	.lang-list a[aria-current='true'] {
-		color: var(--color-primary);
-		font-weight: 600;
-	}
-
-	.icon-sun {
-		display: none;
-	}
-
-	:global([data-theme='dark']) .icon-sun {
+	:global(html[data-sonido='on']) .sonido .ondas {
 		display: block;
 	}
 
-	:global([data-theme='dark']) .icon-moon {
+	:global(html[data-sonido='on']) .sonido .mute {
 		display: none;
 	}
 
-	.menu-toggle {
+	.hamburguesa {
 		display: none;
 		flex-direction: column;
-		gap: 4px;
-		background: none;
-		border: none;
-		cursor: pointer;
-		padding: var(--space-sm);
+		gap: 6px;
 	}
 
-	.menu-toggle span {
-		width: 25px;
-		height: 2px;
-		background: var(--color-text-primary);
-		transition: all var(--transition-fast);
+	.hamburguesa span {
+		display: block;
+		width: 20px;
+		height: 1.5px;
+		background: var(--text);
+		transition: transform 0.3s var(--ease);
 	}
 
-	@media (max-width: 768px) {
-		.nav-links {
-			position: absolute;
-			top: 100%;
-			left: 0;
-			right: 0;
-			background: var(--color-surface);
-			box-shadow: var(--shadow-lg);
-			backdrop-filter: blur(10px);
-			flex-direction: column;
-			gap: 0;
-			padding: var(--space-lg) 0;
-			border-bottom: 1px solid var(--color-border);
-			transform: translateY(-100%);
-			opacity: 0;
-			visibility: hidden;
-			transition: all var(--transition-normal);
+	.hamburguesa[aria-expanded='true'] span:first-child {
+		transform: translateY(3.75px) rotate(45deg);
+	}
+
+	.hamburguesa[aria-expanded='true'] span:last-child {
+		transform: translateY(-3.75px) rotate(-45deg);
+	}
+
+	@media (max-width: 1060px) {
+		.solo-escritorio {
+			display: none;
 		}
 
-		.nav-links.active {
-			transform: translateY(0);
+		.solo-movil {
+			display: inline;
+		}
+
+		.tecla-terminal kbd {
+			display: none;
+		}
+	}
+
+	@media (max-width: 860px) {
+		.hamburguesa {
+			display: inline-flex;
+		}
+
+		.nav-enlaces {
+			position: fixed;
+			top: 76px;
+			left: 0;
+			right: 0;
+			flex-direction: column;
+			gap: 0;
+			padding: 0.5rem var(--margen) 1.5rem;
+			background: var(--bg);
+			border-bottom: 1px solid var(--line);
+			font-size: 1.5rem;
+			font-weight: 600;
+			color: var(--text);
+			transform: translateY(-8px);
+			opacity: 0;
+			visibility: hidden;
+			transition: opacity 0.25s, transform 0.3s var(--ease), visibility 0.25s;
+		}
+
+		.nav-enlaces.abierto {
+			transform: none;
 			opacity: 1;
 			visibility: visible;
 		}
 
-		.nav-links a {
-			padding: var(--space-md) var(--space-lg);
-			display: block;
+		.nav-enlaces a {
+			padding: 0.9rem 0;
+			border-bottom: 1px solid var(--line);
 		}
 
-		.menu-toggle {
-			display: flex;
+		.nav-enlaces a::after {
+			display: none;
 		}
+	}
 
-		.menu-toggle.active span:nth-child(1) {
-			transform: rotate(45deg) translate(6px, 6px);
-		}
-
-		.menu-toggle.active span:nth-child(2) {
-			opacity: 0;
-		}
-
-		.menu-toggle.active span:nth-child(3) {
-			transform: rotate(-45deg) translate(6px, -6px);
+	@media (max-width: 420px) {
+		.nav-extra {
+			gap: 0.4rem;
 		}
 	}
 </style>
 
 <script>
-	const menuToggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
-	const navLinks = document.querySelector('.nav-links');
+	const nav = document.querySelector<HTMLElement>('.nav');
+	const enlaces = document.getElementById('menu');
+	const hamburguesa = document.querySelector<HTMLButtonElement>('.hamburguesa');
+	const sonido = document.querySelector<HTMLButtonElement>('[data-sonido]');
+	const html = document.documentElement;
 
-	menuToggle?.addEventListener('click', () => {
-		const abierto = navLinks?.classList.toggle('active') ?? false;
-		menuToggle.classList.toggle('active', abierto);
-		menuToggle.setAttribute('aria-expanded', String(abierto));
-	});
+	addEventListener('scroll', () => nav?.classList.toggle('con-scroll', scrollY > 8), { passive: true });
 
-	// Cerrar el menú al pulsar un enlace
-	document.querySelectorAll('.nav-links a').forEach((link) => {
-		link.addEventListener('click', () => {
-			menuToggle?.classList.remove('active');
-			menuToggle?.setAttribute('aria-expanded', 'false');
-			navLinks?.classList.remove('active');
-		});
-	});
-
-	// Selector de idioma: recordar la elección y cerrar al pulsar fuera
-	const menuIdioma = document.querySelector<HTMLDetailsElement>('.lang-menu');
-	menuIdioma?.querySelectorAll<HTMLAnchorElement>('a[data-idioma]').forEach((a) => {
-		a.addEventListener('click', () => {
-			try { localStorage.setItem('idioma', a.dataset.idioma ?? ''); } catch {}
-			// Mantener la sección en la que estaba el visitante
-			a.href = a.pathname + location.hash;
-		});
-	});
-	document.addEventListener('click', (e) => {
-		if (menuIdioma?.open && !menuIdioma.contains(e.target as Node)) menuIdioma.open = false;
-	});
-	document.addEventListener('keydown', (e) => {
-		if (e.key === 'Escape' && menuIdioma?.open) menuIdioma.open = false;
-	});
-
-	// Modo claro / oscuro
-	const botonTema = document.querySelector<HTMLButtonElement>('.theme-toggle');
-	const actualizarBotonTema = () => {
-		const oscuro = document.documentElement.dataset.theme === 'dark';
-		botonTema?.setAttribute('aria-label', (oscuro ? botonTema.dataset.labelClaro : botonTema.dataset.labelOscuro) ?? '');
-		botonTema?.setAttribute('aria-pressed', String(oscuro));
+	// Menú en el móvil
+	const cerrarMenu = () => {
+		enlaces?.classList.remove('abierto');
+		hamburguesa?.setAttribute('aria-expanded', 'false');
+		if (hamburguesa) hamburguesa.setAttribute('aria-label', hamburguesa.dataset.abrir ?? '');
 	};
-	actualizarBotonTema();
-	botonTema?.addEventListener('click', () => {
-		const nuevo = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
-		document.documentElement.dataset.theme = nuevo;
-		try { localStorage.setItem('tema', nuevo); } catch {}
-		actualizarBotonTema();
+	hamburguesa?.addEventListener('click', () => {
+		const abierto = enlaces?.classList.toggle('abierto') ?? false;
+		hamburguesa.setAttribute('aria-expanded', String(abierto));
+		hamburguesa.setAttribute('aria-label', (abierto ? hamburguesa.dataset.cerrar : hamburguesa.dataset.abrir) ?? '');
+	});
+	enlaces?.querySelectorAll('a').forEach((a) => a.addEventListener('click', cerrarMenu));
+	addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarMenu(); });
+
+	// Recordar el idioma elegido (lo usa el aviso de idioma)
+	document.querySelectorAll<HTMLAnchorElement>('[data-idioma]').forEach((a) =>
+		a.addEventListener('click', () => { try { localStorage.setItem('idioma', a.dataset.idioma ?? ''); } catch {} }),
+	);
+
+	// Sonidos activados o no
+	const pintarSonido = () => {
+		const on = html.dataset.sonido === 'on';
+		sonido?.setAttribute('aria-pressed', String(on));
+		sonido?.setAttribute('aria-label', (on ? sonido.dataset.off : sonido.dataset.on) ?? '');
+	};
+	pintarSonido();
+	sonido?.addEventListener('click', () => {
+		const on = html.dataset.sonido !== 'on';
+		if (on) html.dataset.sonido = 'on';
+		else delete html.dataset.sonido;
+		try { localStorage.setItem('sonido', on ? 'on' : 'off'); } catch {}
+		pintarSonido();
 	});
 </script>

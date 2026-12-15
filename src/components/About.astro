@@ -1,385 +1,181 @@
 ---
 import { useTextos } from '../i18n/ui';
 const t = useTextos(Astro.currentLocale).sobreMi;
+
+const grupos = [
+	{ nombre: t.grupos.web, lista: ['TypeScript', 'JavaScript', 'React', 'Next.js', 'Astro', 'Tailwind CSS', 'HTML5', 'CSS3'] },
+	{ nombre: t.grupos.movil, lista: ['Flutter', 'Dart', 'Node.js', 'Java', 'C++', 'Qt', 'Supabase', 'PostgreSQL', 'MongoDB', 'Firebase'] },
+	{ nombre: t.grupos.ia, lista: t.iaLista },
+	{ nombre: t.grupos.herramientas, lista: ['Git', 'GitHub', 'Vercel', 'VS Code'] },
+];
 ---
 
-<section id="sobre-mi" class="about section">
-	<div class="container">
-		<h2 class="section-title reveal"><span class="section-num">01.</span> {t.titulo}</h2>
-		<div class="about-content">
-			<div class="about-text reveal">
-				<h3>{t.quienSoy}</h3>
-				<div class="about-description">
-					{t.parrafos.map((p) => <p>{p}</p>)}
-				</div>
+<section class="sobre" id="sobre-mi">
+	<div class="contenedor sobre-grid">
+		<div class="bio reveal">
+			<h2 class="titulo-seccion">{t.titulo}</h2>
+			{t.parrafos.map((p, i) => <p class:list={['parrafo', { segundo: i > 0 }]}>{p}</p>)}
 
-				<h3>{t.formacion}</h3>
-				<ul class="education-list">
-					{t.estudios.map((estudio) => <li>{estudio}</li>)}
-				</ul>
-			</div>
-			
-			<div class="skills-container reveal">
-				<h3>{t.tecnologias}</h3>
-				<div class="skills-grid">
-					<div class="skill-category">
-						<h4>Frontend</h4>
-						<div class="skills-list">
-							<span class="skill-tag">JavaScript</span>
-							<span class="skill-tag">TypeScript</span>
-							<span class="skill-tag">React</span>
-							<span class="skill-tag">Astro</span>
-							<span class="skill-tag">HTML5</span>
-							<span class="skill-tag">CSS3</span>
-							<span class="skill-tag">Flutter</span>
-	
-						</div>
-					</div>
-					
-					<div class="skill-category">
-						<h4>Backend</h4>
-						<div class="skills-list">
-							<span class="skill-tag">Node.js</span>
-							<span class="skill-tag">Java</span>
-							<span class="skill-tag">Dart</span>
-							<span class="skill-tag">C++</span>
-							<span class="skill-tag">QT</span>
-							<span class="skill-tag">PostgreSQL</span>
-							<span class="skill-tag">MongoDB</span>
-							<span class="skill-tag">Firebase</span>
-							<span class="skill-tag">Supabase</span>
-							
-						</div>
-					</div>
-					
-					<div class="skill-category">
-						<h4>{t.iaDatos}</h4>
-						<div class="skills-list">
-							<span class="skill-tag">Python</span>
-							<span class="skill-tag">Machine Learning</span>
-							<span class="skill-tag">IA generativa</span>
-							<span class="skill-tag">LLMs</span>
-							<span class="skill-tag">Big Data</span>
-						</div>
-					</div>
-
-					<div class="skill-category">
-						<h4>{t.herramientas}</h4>
-						<div class="skills-list">
-							<span class="skill-tag">Git</span>
-							<span class="skill-tag">GitHub</span>
-							<span class="skill-tag">Vercel</span>
-							<span class="skill-tag">VS Code</span>
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
-		
-		<div class="ai-work reveal">
-			<h3>{t.ia.titulo}</h3>
-			<p class="ai-intro">{t.ia.intro}</p>
-			<div class="ai-grid">
-				{t.ia.puntos.map((punto, i) => (
-					<div class="ai-card">
-						<span class="ai-number" aria-hidden="true">0{i + 1}</span>
-						<h4>{punto.titulo}</h4>
-						<p>{punto.texto}</p>
+			<h3 class="mono etiqueta tec">{t.tecnologias}</h3>
+			<div class="grupos">
+				{grupos.map((g) => (
+					<div class="grupo">
+						<span class="grupo-nombre">{g.nombre}</span>
+						<ul class="chips">
+							{g.lista.map((s) => <li>{s}</li>)}
+						</ul>
 					</div>
 				))}
 			</div>
 		</div>
 
-		<div class="experience-timeline">
-			<h3>{t.experiencia}</h3>
-			<div class="timeline">
-				{t.trabajos.map((trabajo) => (
-					<div class="timeline-item reveal">
-						<div class="timeline-dot"></div>
-						<div class="timeline-content">
-							<div class="timeline-date">{trabajo.fecha}</div>
-							<h4>{trabajo.puesto}</h4>
-							<p>{trabajo.texto}</p>
+		<div class="linea-tiempo reveal">
+			<h3 class="mono etiqueta">{t.trayectoria}</h3>
+			<ul class="filas">
+				{t.trabajos.map((j) => (
+					<li class="fila">
+						<span class="mono cuando">{j.fecha}</span>
+						<div>
+							<p class="puesto">{j.puesto}</p>
+							<p class="donde">{j.donde}</p>
 						</div>
-					</div>
+					</li>
 				))}
-			</div>
+			</ul>
+
+			<h3 class="mono etiqueta form">{t.formacion}</h3>
+			<ul class="filas">
+				{t.estudios.map((e) => (
+					<li class="fila">
+						<span class="mono cuando">{e.tipo}</span>
+						<div>
+							<p class="puesto">{e.titulo}</p>
+						</div>
+					</li>
+				))}
+			</ul>
 		</div>
 	</div>
 </section>
 
 <style>
-	.about {
-		background: var(--color-bg-secondary);
+	.sobre {
+		padding: var(--seccion) 0;
 	}
 
-	.about-content {
+	.sobre-grid {
 		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: var(--space-3xl);
-		margin-bottom: var(--space-3xl);
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+		gap: clamp(2.5rem, 6vw, 4.5rem);
 	}
 
-	.about-description p {
-		font-size: 1.125rem;
-		line-height: 1.7;
-		margin-bottom: var(--space-lg);
+	.parrafo {
+		margin-top: 1.5rem;
+		font-size: clamp(1.1rem, 1.6vw, 1.25rem);
+		line-height: 1.55;
+		color: var(--text-2);
 	}
 
-	.about-text h3,
-	.skills-container h3 {
-		margin-bottom: var(--space-xl);
-		color: var(--color-text-primary);
+	.parrafo.segundo {
+		margin-top: 1rem;
+		color: var(--muted);
 	}
 
-	.education-list {
+	.etiqueta {
+		font-size: 0.75rem;
+		font-weight: 400;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--muted);
+		margin-bottom: 0.5rem;
+	}
+
+	.etiqueta.tec {
+		margin-top: 2.75rem;
+		margin-bottom: 1rem;
+	}
+
+	.etiqueta.form {
+		margin-top: 2.5rem;
+	}
+
+	.grupos {
+		display: flex;
+		flex-direction: column;
+		gap: 1rem;
+	}
+
+	.grupo-nombre {
+		display: block;
+		font-size: 0.9rem;
+		margin-bottom: 0.5rem;
+	}
+
+	.chips {
 		list-style: none;
-		padding: 0;
 		margin: 0;
-		display: grid;
-		gap: var(--space-sm);
-	}
-
-	.education-list li {
-		background: var(--color-surface);
-		padding: var(--space-md) var(--space-lg);
-		border-radius: var(--radius-lg);
-		border-left: 3px solid var(--color-primary);
-		box-shadow: var(--shadow-sm);
-		font-weight: 500;
-		color: var(--color-text-primary);
-	}
-
-	.skills-grid {
-		display: grid;
-		gap: var(--space-lg);
-	}
-
-	.skill-category {
-		background: var(--color-surface);
-		padding: var(--space-lg);
-		border-radius: var(--radius-lg);
-		box-shadow: var(--shadow-sm);
-	}
-
-	.skill-category h4 {
-		color: var(--color-primary);
-		margin-bottom: var(--space-md);
-		font-size: 1.125rem;
-	}
-
-	.skills-list {
+		padding: 0;
 		display: flex;
 		flex-wrap: wrap;
-		gap: var(--space-sm);
+		gap: 0.4rem;
 	}
 
-	.skill-tag {
-		background: var(--color-bg-tertiary);
-		color: var(--color-text-primary);
-		padding: var(--space-xs) var(--space-sm);
-		border-radius: var(--radius-sm);
-		font-size: 0.875rem;
-		font-weight: 500;
-		transition: all var(--transition-fast);
+	.chips li {
+		font-family: var(--mono);
+		font-size: 0.75rem;
+		padding: 0.35rem 0.65rem;
+		border: 1px solid var(--line-2);
+		border-radius: 6px;
+		color: var(--text-2);
+		transition: border-color 0.2s, color 0.2s;
 	}
 
-	.skill-tag:hover {
-		background: var(--color-primary);
-		color: white;
-		transform: translateY(-2px);
+	.chips li:hover {
+		border-color: var(--accent);
+		color: var(--text);
 	}
 
-	.ai-work {
-		margin-top: var(--space-3xl);
-		text-align: center;
+	.filas {
+		list-style: none;
+		margin: 0;
+		padding: 0;
 	}
 
-	.ai-work h3 {
-		margin-bottom: var(--space-md);
-		color: var(--color-text-primary);
-	}
-
-	.ai-intro {
-		max-width: 680px;
-		margin: 0 auto var(--space-xl);
-		font-size: 1.125rem;
-		line-height: 1.7;
-	}
-
-	.ai-grid {
+	.fila {
 		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: var(--space-lg);
-		text-align: left;
+		grid-template-columns: 8.5rem minmax(0, 1fr);
+		gap: 1.25rem;
+		padding: 1.35rem 0;
+		border-top: 1px solid var(--line);
 	}
 
-	.ai-card {
-		background: var(--color-surface);
-		padding: var(--space-lg);
-		border-radius: var(--radius-lg);
-		box-shadow: var(--shadow-sm);
-		border-top: 3px solid var(--color-primary);
-		transition: all var(--transition-fast);
+	.cuando {
+		font-size: 0.8rem;
+		color: var(--muted);
+		padding-top: 0.2rem;
 	}
 
-	.ai-card:hover {
-		transform: translateY(-5px);
-		box-shadow: var(--shadow-md);
-	}
-
-	.ai-number {
-		display: block;
-		color: var(--color-primary);
-		font-weight: 700;
-		font-size: 0.875rem;
-		margin-bottom: var(--space-sm);
-	}
-
-	.ai-card h4 {
-		color: var(--color-text-primary);
-		margin-bottom: var(--space-sm);
-	}
-
-	.ai-card p {
-		color: var(--color-text-secondary);
-		font-size: 0.95rem;
-		line-height: 1.6;
-		margin: 0;
-	}
-
-	.experience-timeline {
-		margin-top: var(--space-3xl);
-	}
-
-	.experience-timeline h3 {
-		text-align: center;
-		margin-bottom: var(--space-xl);
-		color: var(--color-text-primary);
-	}
-
-	.timeline {
-		position: relative;
-		max-width: 800px;
-		margin: 0 auto;
-	}
-
-	.timeline::before {
-		content: '';
-		position: absolute;
-		left: 50%;
-		top: 0;
-		bottom: 0;
-		width: 2px;
-		background: var(--color-primary);
-		transform: translateX(-50%);
-	}
-
-	.timeline-item {
-		position: relative;
-		margin-bottom: var(--space-xl);
-		width: 50%;
-	}
-
-	.timeline-item:nth-child(odd) {
-		left: 0;
-		padding-right: var(--space-xl);
-		text-align: right;
-	}
-
-	.timeline-item:nth-child(even) {
-		left: 50%;
-		padding-left: var(--space-xl);
-	}
-
-	.timeline-dot {
-		position: absolute;
-		top: 20px;
-		width: 16px;
-		height: 16px;
-		background: var(--color-primary);
-		border-radius: 50%;
-		border: 3px solid var(--color-surface);
-		box-shadow: var(--shadow-md);
-	}
-
-	.timeline-item:nth-child(odd) .timeline-dot {
-		right: -8px;
-	}
-
-	.timeline-item:nth-child(even) .timeline-dot {
-		left: -8px;
-	}
-
-	.timeline-content {
-		background: var(--color-surface);
-		padding: var(--space-lg);
-		border-radius: var(--radius-lg);
-		box-shadow: var(--shadow-sm);
-		transition: all var(--transition-fast);
-	}
-
-	.timeline-content:hover {
-		transform: translateY(-5px);
-		box-shadow: var(--shadow-md);
-	}
-
-	.timeline-date {
-		color: var(--color-primary);
+	.puesto {
+		font-size: 1.25rem;
 		font-weight: 600;
-		font-size: 0.875rem;
-		margin-bottom: var(--space-sm);
+		line-height: 1.3;
 	}
 
-	.timeline-content h4 {
-		color: var(--color-text-primary);
-		margin-bottom: var(--space-sm);
+	.donde {
+		margin-top: 0.2rem;
+		color: var(--muted);
 	}
 
-	.timeline-content p {
-		color: var(--color-text-secondary);
-		font-size: 0.9rem;
-		margin: 0;
-	}
-
-	/* Responsive */
-	@media (max-width: 768px) {
-		.about-content {
+	@media (max-width: 860px) {
+		.sobre-grid {
 			grid-template-columns: 1fr;
-			gap: var(--space-2xl);
-		}
-
-
-		.ai-grid {
-			grid-template-columns: 1fr;
-		}
-
-		.timeline::before {
-			left: 20px;
-		}
-
-		.timeline-item {
-			width: 100%;
-			left: 0 !important;
-			padding-left: var(--space-2xl) !important;
-			padding-right: 0 !important;
-			text-align: left !important;
-		}
-
-		.timeline-dot {
-			left: 12px !important;
-			right: auto !important;
-		}
-
-		.skills-grid {
-			gap: var(--space-md);
 		}
 	}
 
 	@media (max-width: 480px) {
-
-		.skill-tag {
-			font-size: 0.8rem;
+		.fila {
+			grid-template-columns: 1fr;
+			gap: 0.25rem;
 		}
 	}
 </style>

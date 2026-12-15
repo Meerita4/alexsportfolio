@@ -1,0 +1,145 @@
+---
+import { useTextos } from '../i18n/ui';
+const t = useTextos(Astro.currentLocale).comoTrabajo;
+const colores = ['var(--muted)', 'var(--accent)', 'var(--muted)', 'var(--ok)'];
+---
+
+<section class="como" id="como-trabajo">
+	<div class="contenedor">
+		<h2 class="titulo-seccion reveal">{t.titulo}</h2>
+		<p class="intro reveal">{t.intro}</p>
+
+		<ol class="pasos">
+			{t.pasos.map((p, i) => (
+				<li class="paso reveal" style={`transition-delay: ${i * 0.08}s`}>
+					<span class="etiqueta mono" style={`color: ${colores[i]}`}>{p.etiqueta}</span>
+					<h3>{p.titulo}</h3>
+					<pre class="detalle mono">{p.detalle}</pre>
+					{i < t.pasos.length - 1 && <span class="flecha mono" aria-hidden="true">→</span>}
+				</li>
+			))}
+		</ol>
+
+		<div class="extra">
+			{t.extra.map((e) => (
+				<div class="extra-item reveal">
+					<h3>{e.titulo}</h3>
+					<p>{e.texto}</p>
+				</div>
+			))}
+		</div>
+	</div>
+</section>
+
+<style>
+	.como {
+		padding: var(--seccion) 0;
+	}
+
+	.intro {
+		margin-top: 0.9rem;
+		font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+		color: var(--muted);
+		max-width: 46rem;
+	}
+
+	.pasos {
+		list-style: none;
+		margin: 2.25rem 0 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 1rem;
+	}
+
+	.paso {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		gap: 0.9rem;
+		padding: 1.5rem;
+		background: var(--surface);
+		border: 1px solid rgba(236, 236, 240, 0.08);
+		border-radius: 18px;
+	}
+
+	.etiqueta {
+		font-size: 0.75rem;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+	}
+
+	h3 {
+		font-size: 1.3rem;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+		line-height: 1.2;
+	}
+
+	.detalle {
+		margin: auto 0 0;
+		padding: 0.9rem;
+		font-size: 0.8rem;
+		line-height: 1.7;
+		color: var(--text-2);
+		background: #000;
+		border-radius: 10px;
+		white-space: pre-wrap;
+	}
+
+	.flecha {
+		position: absolute;
+		right: -0.95rem;
+		top: 50%;
+		transform: translateY(-50%);
+		z-index: 1;
+		width: 1.5rem;
+		height: 1.5rem;
+		display: grid;
+		place-items: center;
+		font-size: 0.8rem;
+		color: var(--accent);
+		background: var(--bg);
+		border-radius: 50%;
+	}
+
+	.extra {
+		margin-top: 1rem;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+	}
+
+	.extra-item {
+		padding: 1.5rem;
+		border: 1px solid var(--line);
+		border-radius: 18px;
+	}
+
+	.extra-item h3 {
+		font-size: 1.1rem;
+	}
+
+	.extra-item p {
+		margin-top: 0.5rem;
+		color: var(--muted);
+		font-size: 0.975rem;
+	}
+
+	@media (max-width: 1000px) {
+		.pasos {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.flecha {
+			display: none;
+		}
+	}
+
+	@media (max-width: 600px) {
+		.pasos,
+		.extra {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

@@ -1,0 +1,272 @@
+---
+// Terminal secreta: se abre con la tecla "/" o con el botón del menú.
+// Los comandos funcionan en los tres idiomas (ayuda / help / hilfe…).
+import { getIdioma, rutaIdioma, textos, idiomas, type Idioma } from '../i18n/ui';
+import { proyectos } from '../i18n/proyectos';
+
+const idioma = getIdioma(Astro.currentLocale);
+const t = textos[idioma].terminal;
+const datos = {
+	...t,
+	proyectos: proyectos.map((p) => ({ titulo: p.titulo, resumen: p.resumen[idioma], web: p.web ?? p.github ?? '' })),
+	stack: ['TypeScript', 'React', 'Astro', 'Next.js', 'Flutter', 'Dart', 'Supabase', 'PostgreSQL', 'Python'],
+	rutas: Object.fromEntries((Object.keys(idiomas) as Idioma[]).map((l) => [l, rutaIdioma(l)])),
+	email: 'alexrmera4@gmail.com',
+	github: 'https://github.com/Meerita4',
+	linkedin: 'https://www.linkedin.com/in/alejandro-rodriguez-mera-80683a338/',
+};
+---
+
+<dialog class="terminal" aria-label={t.titulo} data-datos={JSON.stringify(datos)}>
+	<div class="barra mono">
+		<span><span class="luces" aria-hidden="true"><i></i><i></i><i></i></span>alejandro@portfolio — {t.titulo}</span>
+		<button type="button" class="cerrar" data-cerrar>{t.cerrar}</button>
+	</div>
+	<div class="salida mono" role="log" aria-live="polite"></div>
+	<form class="entrada mono" method="dialog">
+		<label for="comando"><span class="prompt">alejandro@portfolio</span> ~ $</label>
+		<input id="comando" name="comando" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label={t.etiqueta} />
+	</form>
+</dialog>
+
+<style>
+	.terminal {
+		width: min(760px, calc(100% - 2rem));
+		max-height: min(560px, calc(100dvh - 4rem));
+		padding: 0;
+		border: 1px solid var(--line-2);
+		border-radius: 16px;
+		background: #000;
+		color: var(--text);
+		box-shadow: 0 40px 120px rgba(0, 0, 0, 0.7);
+		overflow: hidden;
+	}
+
+	.terminal[open] {
+		display: flex;
+		flex-direction: column;
+		animation: abrir 0.35s var(--ease);
+	}
+
+	.terminal::backdrop {
+		background: rgba(0, 0, 0, 0.55);
+		backdrop-filter: blur(4px);
+	}
+
+	@keyframes abrir {
+		from {
+			opacity: 0;
+			transform: translateY(16px) scale(0.98);
+		}
+	}
+
+	.barra {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 1rem;
+		padding: 0.75rem 1.1rem;
+		font-size: 0.75rem;
+		color: var(--muted);
+		border-bottom: 1px solid var(--line);
+	}
+
+	.luces {
+		display: inline-flex;
+		gap: 6px;
+		margin-right: 0.9rem;
+		vertical-align: middle;
+	}
+
+	.luces i {
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		background: #2a2a30;
+	}
+
+	.luces i:first-child {
+		background: var(--accent);
+	}
+
+	.cerrar {
+		font: inherit;
+		color: inherit;
+		background: none;
+		border: none;
+		cursor: pointer;
+	}
+
+	.cerrar:hover {
+		color: var(--text);
+	}
+
+	.salida {
+		flex: 1;
+		overflow-y: auto;
+		padding: 1.1rem 1.4rem 0.25rem;
+		font-size: 0.875rem;
+		line-height: 1.8;
+		white-space: pre-wrap;
+		word-break: break-word;
+	}
+
+	.salida :global(.prompt),
+	.prompt {
+		color: var(--accent);
+	}
+
+	.salida :global(.gris) {
+		color: var(--muted);
+	}
+
+	.salida :global(.ok) {
+		color: var(--ok);
+	}
+
+	.salida :global(a) {
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.entrada {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		padding: 0.5rem 1.4rem 1.1rem;
+		font-size: 0.875rem;
+	}
+
+	.entrada label {
+		white-space: nowrap;
+	}
+
+	.entrada input {
+		flex: 1;
+		min-width: 0;
+		background: transparent;
+		border: none;
+		outline: none;
+		color: var(--text);
+		font: inherit;
+		caret-color: var(--accent);
+	}
+</style>
+
+<script>
+	interface Datos {
+		bienvenida: string;
+		ayuda: string[][];
+		formacion: string[];
+		contacto: string;
+		idiomas: string;
+		abriendo: string;
+		sudo: string;
+		noEncontrado: string;
+		proyectos: { titulo: string; resumen: string; web: string }[];
+		stack: string[];
+		rutas: Record<string, string>;
+		email: string;
+		github: string;
+		linkedin: string;
+	}
+
+	const dialogo = document.querySelector<HTMLDialogElement>('dialog.terminal');
+	if (dialogo) {
+		const d: Datos = JSON.parse(dialogo.dataset.datos ?? '{}');
+		const salida = dialogo.querySelector<HTMLElement>('.salida')!;
+		const form = dialogo.querySelector<HTMLFormElement>('form')!;
+		const input = dialogo.querySelector<HTMLInputElement>('input')!;
+		const historial: string[] = [];
+		let posicion = 0;
+
+		const linea = (html: string) => {
+			const p = document.createElement('div');
+			p.innerHTML = html;
+			salida.append(p);
+			salida.scrollTop = salida.scrollHeight;
+		};
+		const escapar = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+		const enlace = (url: string, texto = url) => `<a href="${escapar(url)}" target="_blank" rel="noopener noreferrer">${escapar(texto)}</a>`;
+		const abrir = (url: string) => {
+			linea(`<span class="gris">${escapar(d.abriendo)} ${escapar(url.replace(/^https?:\/\//, ''))}…</span>`);
+			setTimeout(() => window.open(url, '_blank', 'noopener'), 400);
+		};
+
+		const sinAcentos = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+		const comandos: Record<string, () => void> = {};
+		const alias = (nombres: string[], fn: () => void) => nombres.forEach((n) => (comandos[n] = fn));
+
+		alias(['ayuda', 'help', 'hilfe', '?'], () => {
+			const ancho = Math.max(...d.ayuda.map(([c]) => c.length)) + 3;
+			d.ayuda.forEach(([c, desc]) => linea(`<span class="prompt">${escapar(c.padEnd(ancho))}</span><span class="gris">${escapar(desc)}</span>`));
+		});
+		alias(['proyectos', 'projects', 'projekte', 'ls'], () =>
+			d.proyectos.forEach((p) => linea(`${escapar(p.titulo)} <span class="gris">— ${escapar(p.resumen)}</span>${p.web ? '  ' + enlace(p.web, '↗') : ''}`)),
+		);
+		alias(['formacion', 'education', 'ausbildung'], () => d.formacion.forEach((f) => linea(`🎓 ${escapar(f)}`)));
+		alias(['stack'], () => linea(d.stack.join('  ')));
+		alias(['contacto', 'contact', 'kontakt'], () => linea(escapar(d.contacto)));
+		alias(['idiomas', 'languages', 'sprachen'], () => linea(escapar(d.idiomas)));
+		alias(['whoami'], () => linea('Alejandro Rodríguez Mera · Full Stack + IA'));
+		alias(['github'], () => abrir(d.github));
+		alias(['linkedin'], () => abrir(d.linkedin));
+		alias(['limpiar', 'clear', 'leeren', 'cls'], () => (salida.innerHTML = ''));
+		alias(['salir', 'exit', 'quit'], () => dialogo.close());
+		alias(['sudo contratar', 'sudo hire', 'sudo einstellen', 'contratar', 'hire'], () => {
+			linea(`<span class="ok">${escapar(d.sudo)}</span>`);
+			dispatchEvent(new CustomEvent('portfolio:sonido', { detail: 880 }));
+			setTimeout(() => (location.href = `mailto:${d.email}`), 700);
+		});
+		Object.entries(d.rutas).forEach(([l, ruta]) => alias([l], () => (location.href = ruta)));
+
+		const ejecutar = (texto: string) => {
+			const limpio = sinAcentos(texto.trim().toLowerCase()).replace(/\s+/g, ' ');
+			linea(`<span class="prompt">alejandro@portfolio</span> ~ $ ${escapar(texto)}`);
+			if (!limpio) return;
+			const fn = comandos[limpio];
+			if (fn) fn();
+			else linea(`<span class="gris">${escapar(d.noEncontrado)} ${escapar(texto.trim())}</span>`);
+		};
+
+		const abrirTerminal = () => {
+			if (dialogo.open) return;
+			if (!salida.childElementCount) linea(`<span class="gris">${escapar(d.bienvenida)}</span>`);
+			dialogo.showModal();
+			input.focus();
+			dispatchEvent(new CustomEvent('portfolio:sonido', { detail: 660 }));
+		};
+
+		form.addEventListener('submit', (e) => {
+			e.preventDefault();
+			const valor = input.value;
+			if (valor.trim()) historial.push(valor);
+			posicion = historial.length;
+			input.value = '';
+			ejecutar(valor);
+		});
+
+		input.addEventListener('keydown', (e) => {
+			if (e.key === 'ArrowUp' && posicion > 0) {
+				input.value = historial[--posicion];
+				e.preventDefault();
+			} else if (e.key === 'ArrowDown') {
+				posicion = Math.min(historial.length, posicion + 1);
+				input.value = historial[posicion] ?? '';
+				e.preventDefault();
+			}
+		});
+
+		dialogo.querySelector('[data-cerrar]')?.addEventListener('click', () => dialogo.close());
+		dialogo.addEventListener('click', (e) => { if (e.target === dialogo) dialogo.close(); });
+		document.querySelectorAll('[data-abrir-terminal]').forEach((b) => b.addEventListener('click', abrirTerminal));
+
+		addEventListener('keydown', (e) => {
+			const escribiendo = (e.target as Element).closest('input, textarea, select, [contenteditable]');
+			if (e.key === '/' && !escribiendo && !e.metaKey && !e.ctrlKey && !document.documentElement.dataset.intro) {
+				e.preventDefault();
+				abrirTerminal();
+			}
+		});
+	}
+</script>

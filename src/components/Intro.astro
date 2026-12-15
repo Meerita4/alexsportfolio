@@ -1,0 +1,279 @@
+---
+// Intro de la primera visita: una IA "escribe" la orden, aparecen las piezas
+// de la página en borrador y todo encaja. Se salta con cualquier tecla o clic.
+// Solo se muestra si Layout.astro ha puesto <html data-intro>.
+import { useTextos } from '../i18n/ui';
+const t = useTextos(Astro.currentLocale).intro;
+---
+
+<div class="intro" aria-hidden="true" data-orden={t.orden}>
+	<div class="fase fase-orden">
+		<p class="mono orden"><span class="prompt">›</span> <span class="escrito"></span><span class="caret"></span></p>
+	</div>
+
+	<div class="fase fase-borrador">
+		<div class="pieza p-nav mono"><span>&lt;Nav /&gt;</span></div>
+		<div class="pieza p-hero mono">
+			<span>&lt;Hero /&gt;</span>
+			<span class="codigo">h1 "Alejandro Rodríguez"<br />font-size: 132px<br />letter-spacing: -0.055em</span>
+		</div>
+		<div class="pieza p-foto mono"><span>&lt;Foto /&gt;</span></div>
+		<div class="pieza p-proy mono"><span>&lt;Proyectos /&gt;</span></div>
+		<div class="pieza p-ia mono"><span>&lt;ComoTrabajo /&gt;</span></div>
+		<div class="progreso mono">
+			<span>{t.generando}</span>
+			<span class="pct">0%</span>
+			<span class="barra"><span class="relleno"></span></span>
+		</div>
+	</div>
+
+	<p class="mono listo"><span>✓</span> {t.listo} <span class="segundos"></span></p>
+	<p class="mono saltar">{t.saltar}</p>
+</div>
+
+<style>
+	.intro {
+		display: none;
+	}
+
+	:global(html[data-intro]) .intro {
+		display: block;
+		position: fixed;
+		inset: 0;
+		z-index: 5000;
+		background: #000;
+		color: var(--text);
+		transition: opacity 0.6s var(--ease), clip-path 0.9s var(--ease);
+		clip-path: inset(0 0 0 0);
+	}
+
+	.intro.fuera {
+		opacity: 0;
+		clip-path: inset(0 0 100% 0);
+		pointer-events: none;
+	}
+
+	.fase {
+		position: absolute;
+		inset: 0;
+		transition: opacity 0.4s;
+	}
+
+	.fase-orden {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 2rem;
+	}
+
+	.orden {
+		font-size: clamp(1rem, 2.4vw, 1.5rem);
+	}
+
+	.prompt {
+		color: var(--accent);
+	}
+
+	.caret {
+		display: inline-block;
+		width: 0.6em;
+		height: 1.15em;
+		vertical-align: -0.2em;
+		margin-left: 2px;
+		background: var(--text);
+		animation: parpadeo 1s steps(1) infinite;
+	}
+
+	@keyframes parpadeo {
+		50% { opacity: 0; }
+	}
+
+	.fase-borrador {
+		opacity: 0;
+		display: grid;
+		grid-template-columns: 1.5fr 1fr;
+		grid-template-rows: auto 1fr 0.55fr auto;
+		gap: 14px;
+		padding: clamp(1.25rem, 4vw, 3rem);
+	}
+
+	.intro.borrador .fase-orden {
+		opacity: 0;
+	}
+
+	.intro.borrador .fase-borrador {
+		opacity: 1;
+	}
+
+	.pieza {
+		border: 1px dashed rgba(236, 236, 240, 0.35);
+		border-radius: 10px;
+		padding: 14px;
+		font-size: 13px;
+		color: var(--muted);
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		opacity: 0;
+		transform: translateY(24px) scale(0.98);
+		transition: opacity 0.5s var(--ease), transform 0.7s var(--ease), border-color 0.4s, background 0.4s;
+	}
+
+	.pieza.on {
+		opacity: 1;
+		transform: none;
+	}
+
+	.pieza.encajada {
+		border-style: solid;
+		border-color: var(--line);
+		background: var(--surface);
+	}
+
+	.p-nav {
+		grid-column: 1 / -1;
+		color: var(--accent);
+		border-color: var(--accent);
+	}
+
+	.codigo {
+		color: #5e5e68;
+		line-height: 1.7;
+	}
+
+	.p-foto {
+		grid-row: span 2;
+	}
+
+	.progreso {
+		grid-column: 1 / -1;
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 8px 16px;
+		font-size: 13px;
+		color: var(--muted);
+	}
+
+	.pct {
+		color: var(--accent);
+	}
+
+	.barra {
+		grid-column: 1 / -1;
+		height: 3px;
+		background: var(--line);
+		border-radius: 2px;
+		overflow: hidden;
+	}
+
+	.relleno {
+		display: block;
+		height: 100%;
+		width: 0;
+		background: var(--accent);
+	}
+
+	.listo {
+		position: absolute;
+		top: 1.25rem;
+		right: 1.5rem;
+		font-size: 13px;
+		color: var(--ok);
+		opacity: 0;
+		transition: opacity 0.3s;
+	}
+
+	.intro.hecho .listo {
+		opacity: 1;
+	}
+
+	.saltar {
+		position: absolute;
+		bottom: 1.25rem;
+		left: 0;
+		right: 0;
+		text-align: center;
+		font-size: 12px;
+		color: #5e5e68;
+	}
+
+	@media (max-width: 700px) {
+		.fase-borrador {
+			grid-template-columns: 1fr;
+			grid-template-rows: auto auto 1fr auto auto auto;
+		}
+
+		.p-foto {
+			grid-row: auto;
+			min-height: 22vh;
+		}
+	}
+</style>
+
+<script>
+	const html = document.documentElement;
+	const intro = document.querySelector<HTMLElement>('.intro');
+
+	if (intro && html.dataset.intro) {
+		const inicio = performance.now();
+		const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
+		const sonar = (f: number) => dispatchEvent(new CustomEvent('portfolio:sonido', { detail: f }));
+		let terminado = false;
+
+		const terminar = () => {
+			if (terminado) return;
+			terminado = true;
+			try { localStorage.setItem('intro-vista', '1'); } catch {}
+			intro.classList.add('fuera');
+			delete html.dataset.intro;
+			removeEventListener('keydown', terminar);
+			removeEventListener('pointerdown', terminar);
+			setTimeout(() => intro.remove(), 1000);
+		};
+
+		addEventListener('keydown', terminar);
+		addEventListener('pointerdown', terminar);
+
+		(async () => {
+			// 1. La orden se escribe sola
+			const escrito = intro.querySelector<HTMLElement>('.escrito')!;
+			const orden = intro.dataset.orden ?? '';
+			await espera(350);
+			for (const letra of orden) {
+				if (terminado) return;
+				escrito.textContent += letra;
+				await espera(28 + Math.random() * 40);
+			}
+			await espera(350);
+			if (terminado) return;
+
+			// 2. Aparecen las piezas en borrador mientras sube el progreso
+			intro.classList.add('borrador');
+			const piezas = [...intro.querySelectorAll<HTMLElement>('.pieza')];
+			const pct = intro.querySelector<HTMLElement>('.pct')!;
+			const relleno = intro.querySelector<HTMLElement>('.relleno')!;
+			const pasos = 40;
+			for (let i = 0; i <= pasos; i++) {
+				if (terminado) return;
+				const p = Math.round((i / pasos) * 100);
+				pct.textContent = `${p}%`;
+				relleno.style.width = `${p}%`;
+				const toca = Math.floor((i / pasos) * (piezas.length + 1));
+				piezas.slice(0, toca).forEach((el) => {
+					if (!el.classList.contains('on')) { el.classList.add('on'); sonar(380 + Math.random() * 200); }
+				});
+				await espera(38);
+			}
+
+			// 3. Todo encaja
+			piezas.forEach((el) => el.classList.add('encajada'));
+			const segundos = ((performance.now() - inicio) / 1000).toFixed(1);
+			const local = html.lang === 'en' ? segundos : segundos.replace('.', ',');
+			intro.querySelector<HTMLElement>('.segundos')!.textContent = `${local} s`;
+			intro.classList.add('hecho');
+			sonar(880);
+			await espera(700);
+			terminar();
+		})();
+	}
+</script>

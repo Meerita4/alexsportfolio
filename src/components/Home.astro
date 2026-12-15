@@ -1,31 +1,28 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Intro from './Intro.astro';
 import Navigation from './Navigation.astro';
 import Hero from './Hero.astro';
-import Perfil from './Perfil.astro';
-import About from './About.astro';
 import Projects from './Projects.astro';
+import ComoTrabajo from './ComoTrabajo.astro';
+import About from './About.astro';
 import Contact from './Contact.astro';
 import Footer from './Footer.astro';
+import Terminal from './Terminal.astro';
 import LanguageSuggestion from './LanguageSuggestion.astro';
 ---
 
 <Layout>
+	<Intro />
 	<Navigation />
 	<main>
 		<Hero />
-		<Perfil />
-		<About />
 		<Projects />
+		<ComoTrabajo />
+		<About />
 		<Contact />
 	</main>
 	<Footer />
+	<Terminal />
 	<LanguageSuggestion />
 </Layout>
-
-<style>
-	main {
-		position: relative;
-		z-index: 1;
-	}
-</style>
