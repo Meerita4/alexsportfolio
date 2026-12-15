@@ -60,6 +60,7 @@ export const proyectos: Proyecto[] = [
 			de: 'Buchungswebsite für Nicolenails: Kundinnen und Kunden sehen sich die Leistungen an und buchen Schritt für Schritt einen Termin (Leistung, Datum, Uhrzeit und Daten). Die Verfügbarkeit wird in PostgreSQL anhand von Dauer, Öffnungszeiten und Sperrzeiten berechnet. Die Inhaberin verwaltet Termine, Kalender, Leistungen, Personal und Öffnungszeiten in einem privaten Panel, abgesichert mit Supabase Auth und Row-Level-Security (RLS).',
 		},
 		tecnologias: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Supabase', 'PostgreSQL', 'Vercel'],
+		web: 'https://www.nicolenails.es',
 		github: 'https://github.com/ALJE-Solutions/nicolenails',
 	},
 	{
