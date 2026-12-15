@@ -18,6 +18,7 @@ import TerminalApp from './apps/TerminalApp.astro';
 import NuevoProyecto from './apps/NuevoProyecto.astro';
 import ContactoApp from './apps/ContactoApp.astro';
 import Papelera from './apps/Papelera.astro';
+import Cv from './apps/Cv.astro';
 import { getIdioma, idiomas, rutaIdioma, rutaSimple, textos, type Idioma } from '../../i18n/ui';
 import { textosOS } from '../../i18n/os';
 import { proyectos, slug } from '../../i18n/proyectos';
@@ -47,6 +48,7 @@ const apps: App[] = [
 	{ id: 'terminal', nombre: t.apps.terminal, icono: 'terminal', color: '#050506', tinta: '#3ddc84', ancho: 700, alto: 440, sinMargen: true },
 	{ id: 'nuevo', nombre: t.apps.nuevo, icono: 'nuevo', color: 'linear-gradient(145deg, #5af0a0, #1fae63)', tinta: '#06210f', ancho: 660, alto: 640 },
 	{ id: 'contacto', nombre: t.apps.contacto, icono: 'correo', color: 'linear-gradient(145deg, #6aa5ff, #2f6fe0)', ancho: 640, alto: 660 },
+	{ id: 'cv', nombre: t.apps.cv, icono: 'archivo', color: 'linear-gradient(145deg, #ff5c63, #d1242f)', ancho: 860, alto: 760, sinMargen: true },
 	{ id: 'papelera', nombre: t.apps.papelera, icono: 'papelera', color: '#3a3a42', ancho: 540, alto: 440 },
 ];
 
@@ -128,6 +130,7 @@ const fondos = ['brasas', 'rejilla', 'tinta'];
 			</Ventana>
 			<Ventana id="nuevo" titulo={t.apps.nuevo} icono="nuevo" color="#1fae63" ancho={660} alto={640}><NuevoProyecto /></Ventana>
 			<Ventana id="contacto" titulo={t.apps.contacto} icono="correo" color="#2f6fe0" ancho={640} alto={660}><ContactoApp /></Ventana>
+			<Ventana id="cv" titulo={t.apps.cv} icono="archivo" color="#d1242f" ancho={860} alto={760} sinMargen><Cv /></Ventana>
 			<Ventana id="papelera" titulo={t.apps.papelera} icono="papelera" color="#3a3a42" ancho={540} alto={440}><Papelera /></Ventana>
 		</div>
 	</main>

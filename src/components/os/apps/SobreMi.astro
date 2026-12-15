@@ -33,8 +33,8 @@ const grupos = [
 			<ul class="s-lista">
 				{t.estudios.map((e) => (
 					<li>
-						<span class="mono s-cuando">{e.tipo}</span>
-						<p class="s-puesto">{e.titulo}</p>
+						<span class="mono s-cuando">{e.fecha}</span>
+						<div><p class="s-puesto">{e.titulo}</p><p class="s-donde">{e.centro}</p></div>
 					</li>
 				))}
 			</ul>

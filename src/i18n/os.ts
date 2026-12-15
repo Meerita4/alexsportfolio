@@ -28,6 +28,7 @@ const es = {
 		nuevo: 'Trabajemos juntos',
 		contacto: 'Contacto',
 		papelera: 'Papelera',
+		cv: 'CV.pdf',
 	},
 	ventana: { minimizar: 'Minimizar', maximizar: 'Maximizar', cerrar: 'Cerrar', redimensionar: 'Cambiar tamaño' },
 	escritorio: {
@@ -55,7 +56,7 @@ const es = {
 	},
 	barra: { sonidoOn: 'Activar sonidos', sonidoOff: 'Desactivar sonidos', ventanas: 'Ventanas abiertas' },
 	widgets: {
-		estado: 'Disponible para trabajar',
+		estado: 'Disponible en remoto o para mudarme',
 		siguiente: 'Siguiente proyecto',
 		siguienteTexto: 'Todavía no existe. ¿Lo construimos juntos?',
 		siguienteBoton: 'Empezar',
@@ -122,6 +123,11 @@ const es = {
 		equipoBoton: 'Abre el contacto',
 		asunto: 'Nuevo proyecto desde el portfolio',
 	},
+	cv: {
+		descargar: 'Descargar',
+		pestana: 'Abrir en una pestaña',
+		nota: '',
+	},
 	papelera: {
 		intro: 'Aquí acaban las versiones anteriores de este portfolio.',
 		items: [
@@ -164,6 +170,7 @@ const en: TextosOS = {
 		nuevo: "Let's work together",
 		contacto: 'Contact',
 		papelera: 'Trash',
+		cv: 'CV.pdf',
 	},
 	ventana: { minimizar: 'Minimise', maximizar: 'Maximise', cerrar: 'Close', redimensionar: 'Resize' },
 	escritorio: {
@@ -191,7 +198,7 @@ const en: TextosOS = {
 	},
 	barra: { sonidoOn: 'Turn sounds on', sonidoOff: 'Turn sounds off', ventanas: 'Open windows' },
 	widgets: {
-		estado: 'Open to work',
+		estado: 'Open to work · remote or relocation',
 		siguiente: 'Next project',
 		siguienteTexto: "It doesn't exist yet. Shall we build it together?",
 		siguienteBoton: 'Start',
@@ -258,6 +265,11 @@ const en: TextosOS = {
 		equipoBoton: 'Open contact',
 		asunto: 'New project from the portfolio',
 	},
+	cv: {
+		descargar: 'Download',
+		pestana: 'Open in a new tab',
+		nota: 'My CV is currently in Spanish.',
+	},
 	papelera: {
 		intro: 'This is where earlier versions of this portfolio ended up.',
 		items: [
@@ -298,6 +310,7 @@ const de: TextosOS = {
 		nuevo: 'Zusammenarbeiten',
 		contacto: 'Kontakt',
 		papelera: 'Papierkorb',
+		cv: 'Lebenslauf.pdf',
 	},
 	ventana: { minimizar: 'Minimieren', maximizar: 'Maximieren', cerrar: 'Schließen', redimensionar: 'Größe ändern' },
 	escritorio: {
@@ -325,7 +338,7 @@ const de: TextosOS = {
 	},
 	barra: { sonidoOn: 'Töne einschalten', sonidoOff: 'Töne ausschalten', ventanas: 'Offene Fenster' },
 	widgets: {
-		estado: 'Offen für neue Aufgaben',
+		estado: 'Verfügbar · remote oder mit Umzug',
 		siguiente: 'Nächstes Projekt',
 		siguienteTexto: 'Es gibt es noch nicht. Bauen wir es zusammen?',
 		siguienteBoton: 'Loslegen',
@@ -391,6 +404,11 @@ const de: TextosOS = {
 		equipo: 'Suchst du jemanden für dein Team?',
 		equipoBoton: 'Kontakt öffnen',
 		asunto: 'Neues Projekt über das Portfolio',
+	},
+	cv: {
+		descargar: 'Herunterladen',
+		pestana: 'In neuem Tab öffnen',
+		nota: 'Mein Lebenslauf ist derzeit auf Spanisch.',
 	},
 	papelera: {
 		intro: 'Hier sind frühere Versionen dieses Portfolios gelandet.',

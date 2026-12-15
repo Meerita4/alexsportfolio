@@ -48,9 +48,10 @@ const grupos = [
 			<ul class="filas">
 				{t.estudios.map((e) => (
 					<li class="fila">
-						<span class="mono cuando">{e.tipo}</span>
+						<span class="mono cuando">{e.fecha}</span>
 						<div>
 							<p class="puesto">{e.titulo}</p>
+							<p class="donde">{e.centro}</p>
 						</div>
 					</li>
 				))}

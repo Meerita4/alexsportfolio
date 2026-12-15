@@ -3,9 +3,9 @@ import { defineConfig } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
-	// Cuando tengas el dominio definitivo, ponlo aquí (p. ej. 'https://alejandrorodriguez.dev')
-	// para que Google reciba las URLs completas de cada idioma.
-	// site: 'https://tu-dominio.com',
+	// Dominio de la web: Google recibe las URLs completas de cada idioma.
+	// Si cambias de dominio, cámbialo aquí.
+	site: 'https://alexsportfolio.vercel.app',
 	i18n: {
 		defaultLocale: 'es',
 		locales: ['es', 'en', 'de'],

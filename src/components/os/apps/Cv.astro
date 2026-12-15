@@ -1,0 +1,73 @@
+---
+// CV en PDF: se ve dentro de la ventana y se puede descargar.
+import { textosOS } from '../../../i18n/os';
+import { getIdioma } from '../../../i18n/ui';
+import { contacto } from '../../../i18n/datos';
+
+const t = textosOS[getIdioma(Astro.currentLocale)].cv;
+---
+
+<div class="cv" data-cv>
+	<div class="cv-barra">
+		<span class="mono cv-nombre">CV_AlejandroRodriguezMera.pdf</span>
+		{t.nota && <span class="cv-nota">{t.nota}</span>}
+		<a class="boton" href={contacto.cv} target="_blank" rel="noopener">{t.pestana} ↗</a>
+		<a class="boton boton-claro" href={contacto.cv} download>{t.descargar} ↓</a>
+	</div>
+	<iframe data-src={`${contacto.cv}#view=FitH`} title="CV Alejandro Rodríguez Mera"></iframe>
+</div>
+
+<style>
+	.cv {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+	}
+
+	.cv-barra {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.5rem 0.75rem;
+		padding: 0.6rem 0.75rem;
+		border-bottom: 1px solid var(--line);
+		background: rgba(0, 0, 0, 0.25);
+	}
+
+	.cv-nombre {
+		flex: 1;
+		min-width: 0;
+		font-size: 0.78rem;
+		color: var(--text-2);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.cv-nota {
+		font-size: 0.78rem;
+		color: var(--muted);
+	}
+
+	.cv-barra .boton {
+		padding: 0.5rem 0.9rem;
+		font-size: 0.8rem;
+	}
+
+	iframe {
+		flex: 1;
+		width: 100%;
+		min-height: 0;
+		border: none;
+		background: #525659;
+	}
+</style>
+
+<script>
+	// El PDF se carga solo cuando se abre la ventana
+	addEventListener('os:abierta', ((e: CustomEvent<string>) => {
+		if (e.detail !== 'cv') return;
+		const iframe = document.querySelector<HTMLIFrameElement>('[data-cv] iframe');
+		if (iframe && !iframe.src) iframe.src = iframe.dataset.src ?? '';
+	}) as EventListener);
+</script>

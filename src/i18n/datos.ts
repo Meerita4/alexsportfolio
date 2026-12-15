@@ -6,6 +6,7 @@ export const contacto = {
 	github: 'https://github.com/Meerita4',
 	linkedin: 'https://www.linkedin.com/in/alejandro-rodriguez-mera-80683a338/',
 	formspree: 'https://formspree.io/f/xwprpnyq',
+	cv: '/cv/CV_AlejandroRodriguezMera.pdf',
 };
 
 export const tecnologias = {
