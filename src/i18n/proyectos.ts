@@ -48,6 +48,21 @@ export const proyectos: Proyecto[] = [
 		destacado: true,
 	},
 	{
+		titulo: 'Nicolenails',
+		resumen: {
+			es: 'Reservas online para un salón de uñas',
+			en: 'Online booking for a nail salon',
+			de: 'Online-Buchung für ein Nagelstudio',
+		},
+		descripcion: {
+			es: 'Web de reservas para Nicolenails: los clientes consultan los servicios y piden cita paso a paso (servicio, fecha, hora y datos), con la disponibilidad calculada en PostgreSQL según la duración del servicio, el horario y los bloqueos. La propietaria gestiona las citas, el calendario, los servicios, el personal y los horarios desde un panel privado protegido con Supabase Auth y seguridad a nivel de fila (RLS).',
+			en: 'Booking website for Nicolenails: customers browse the services and book an appointment step by step (service, date, time and details), with availability calculated in PostgreSQL from the service length, opening hours and blocked slots. The owner manages appointments, the calendar, services, staff and opening hours from a private panel secured with Supabase Auth and row-level security (RLS).',
+			de: 'Buchungswebsite für Nicolenails: Kundinnen und Kunden sehen sich die Leistungen an und buchen Schritt für Schritt einen Termin (Leistung, Datum, Uhrzeit und Daten). Die Verfügbarkeit wird in PostgreSQL anhand von Dauer, Öffnungszeiten und Sperrzeiten berechnet. Die Inhaberin verwaltet Termine, Kalender, Leistungen, Personal und Öffnungszeiten in einem privaten Panel, abgesichert mit Supabase Auth und Row-Level-Security (RLS).',
+		},
+		tecnologias: ['Next.js', 'TypeScript', 'Tailwind CSS', 'Supabase', 'PostgreSQL', 'Vercel'],
+		github: 'https://github.com/ALJE-Solutions/nicolenails',
+	},
+	{
 		titulo: 'MediControl',
 		resumen: {
 			es: 'Gestión inteligente de medicamentos',
@@ -89,42 +104,5 @@ export const proyectos: Proyecto[] = [
 		},
 		web: 'https://www.541top.com/',
 		github: 'https://github.com/Meerita4/541Top',
-	},
-	{
-		titulo: 'GymApp',
-		resumen: {
-			es: 'Seguimiento de entrenamientos',
-			en: 'Workout tracker',
-			de: 'Trainings-Tracker',
-		},
-		descripcion: {
-			es: 'Aplicación móvil para el seguimiento de entrenamientos, creación de rutinas personalizadas, monitoreo del progreso físico y estadísticas detalladas de rendimiento.',
-			en: 'Mobile app to track workouts, create custom routines, monitor physical progress and view detailed performance statistics.',
-			de: 'Mobile App zum Erfassen von Trainings, Erstellen eigener Routinen, Verfolgen des Fortschritts und für detaillierte Leistungsstatistiken.',
-		},
-		tecnologias: ['TypeScript', 'React Native', 'Expo', 'SQLite'],
-		github: 'https://github.com/Meerita4/AppEjercicios',
-		enDesarrollo: true,
-	},
-	{
-		titulo: 'Portfolio',
-		resumen: {
-			es: 'Sitio web personal',
-			en: 'Personal website',
-			de: 'Persönliche Website',
-		},
-		descripcion: {
-			es: 'Este mismo portfolio: responsive, rápido y accesible, disponible en español, inglés y alemán, con modo oscuro, imágenes optimizadas y formulario de contacto funcional.',
-			en: 'This very portfolio: responsive, fast and accessible, available in Spanish, English and German, with dark mode, optimised images and a working contact form.',
-			de: 'Genau dieses Portfolio: responsiv, schnell und barrierearm, auf Spanisch, Englisch und Deutsch, mit Dark Mode, optimierten Bildern und funktionierendem Kontaktformular.',
-		},
-		tecnologias: ['Astro', 'TypeScript', 'i18n', 'CSS3'],
-		imagen: '/images/projects/portfolio.webp',
-		alt: {
-			es: 'Captura del portfolio personal de Alejandro',
-			en: "Screenshot of Alejandro's personal portfolio",
-			de: 'Screenshot von Alejandros persönlichem Portfolio',
-		},
-		github: 'https://github.com/Meerita4/alexsportfolio',
 	},
 ];
