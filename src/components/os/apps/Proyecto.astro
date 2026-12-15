@@ -1,0 +1,298 @@
+---
+// Ventana de un proyecto: resumen y, si tiene web, la web real dentro de la ventana.
+import type { Proyecto } from '../../../i18n/proyectos';
+import { textosOS } from '../../../i18n/os';
+import { getIdioma, textos } from '../../../i18n/ui';
+
+interface Props {
+	proyecto: Proyecto;
+	id: string;
+}
+
+const { proyecto: p, id } = Astro.props;
+const idioma = getIdioma(Astro.currentLocale);
+const t = textosOS[idioma].proyecto;
+const tp = textos[idioma].proyectos;
+const dominio = p.web?.replace(/^https?:\/\//, '').replace(/\/$/, '');
+---
+
+<div class="proyecto" data-proyecto={id}>
+	{p.web && (
+		<div class="pr-pestanas" role="tablist">
+			<button type="button" role="tab" aria-selected="true" data-pestana="resumen">{t.resumen}</button>
+			<button type="button" role="tab" aria-selected="false" data-pestana="vivo">
+				<span class="pr-vivo-punto"></span>{t.vivo}
+			</button>
+		</div>
+	)}
+
+	<div class="pr-panel pr-resumen" data-panel="resumen">
+		{p.imagen && (
+			<div class="pr-imagen">
+				<img src={p.imagen} alt={p.alt?.[idioma] ?? p.titulo} loading="lazy" width="1200" height="750" />
+			</div>
+		)}
+		<div class="pr-texto">
+			<p class="pr-estado mono" data-ping={p.web}>
+				<span class="pr-punto"></span>
+				<span data-ping-texto>{p.web ? tp.produccion : tp.appMovil}</span>
+			</p>
+			<h3>{p.titulo}</h3>
+			<p class="pr-lead">{p.resumen[idioma]}</p>
+			<p class="pr-desc">{p.descripcion[idioma]}</p>
+
+			<p class="mono pr-etiqueta">{t.tecnologias}</p>
+			<ul class="pr-chips">{p.tecnologias.map((s) => <li>{s}</li>)}</ul>
+
+			<div class="pr-botones">
+				{p.web && <a class="boton boton-claro" href={p.web} target="_blank" rel="noopener noreferrer">{tp.verWeb} ↗</a>}
+				{p.github && <a class="boton" href={p.github} target="_blank" rel="noopener noreferrer">{tp.codigo} ↗</a>}
+				{p.casoIA && <button type="button" class="boton boton-ia" data-abrir="ia">✦ {t.comoIA}</button>}
+			</div>
+		</div>
+	</div>
+
+	{p.web && (
+		<div class="pr-panel pr-navegador" data-panel="vivo" hidden>
+			<div class="pr-direccion mono">
+				<span class="pr-candado" aria-hidden="true">●</span>
+				<span class="pr-url">{dominio}</span>
+				<a href={p.web} target="_blank" rel="noopener noreferrer">{t.abrirPestana} ↗</a>
+			</div>
+			<iframe data-src={p.web} title={p.titulo} loading="lazy" referrerpolicy="no-referrer"></iframe>
+			<p class="pr-nota">{t.noCarga}</p>
+		</div>
+	)}
+</div>
+
+<style>
+	.proyecto {
+		display: flex;
+		flex-direction: column;
+		height: 100%;
+		min-height: 0;
+	}
+
+	.pr-pestanas {
+		display: flex;
+		gap: 0.25rem;
+		padding: 0.5rem 0.75rem 0;
+		border-bottom: 1px solid var(--line);
+		background: rgba(0, 0, 0, 0.2);
+	}
+
+	.pr-pestanas button {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		padding: 0.5rem 0.95rem;
+		font: inherit;
+		font-size: 0.85rem;
+		color: var(--muted);
+		background: transparent;
+		border: 1px solid transparent;
+		border-bottom: none;
+		border-radius: 8px 8px 0 0;
+		cursor: pointer;
+	}
+
+	.pr-pestanas button[aria-selected='true'] {
+		color: var(--text);
+		background: var(--surface);
+		border-color: var(--line);
+		margin-bottom: -1px;
+	}
+
+	.pr-vivo-punto {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: #ff3b3b;
+		animation: parpadeo 1.6s infinite;
+	}
+
+	@keyframes parpadeo {
+		50% {
+			opacity: 0.3;
+		}
+	}
+
+	.pr-panel {
+		flex: 1;
+		min-height: 0;
+	}
+
+	.pr-resumen {
+		overflow-y: auto;
+		padding: 1.25rem 1.4rem 1.6rem;
+		display: grid;
+		grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+		gap: 1.5rem;
+		align-content: start;
+	}
+
+	.pr-imagen {
+		border-radius: 10px;
+		overflow: hidden;
+		border: 1px solid var(--line);
+		align-self: start;
+	}
+
+	.pr-imagen img {
+		width: 100%;
+		aspect-ratio: 16 / 10;
+		object-fit: cover;
+		object-position: top;
+	}
+
+	.pr-estado {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		font-size: 0.72rem;
+		color: var(--muted);
+	}
+
+	.pr-punto {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--muted);
+	}
+
+	.pr-estado:global(.online) {
+		color: var(--ok);
+	}
+
+	.pr-estado:global(.online) .pr-punto {
+		background: var(--ok);
+		box-shadow: 0 0 10px var(--ok);
+	}
+
+	h3 {
+		font-size: 1.7rem;
+		letter-spacing: -0.03em;
+		line-height: 1.1;
+		margin: 0.35rem 0 0.25rem;
+	}
+
+	.pr-lead {
+		color: var(--accent);
+		font-weight: 500;
+		margin-bottom: 0.75rem;
+	}
+
+	.pr-desc {
+		font-size: 0.92rem;
+		color: var(--text-2);
+	}
+
+	.pr-etiqueta {
+		margin: 1.1rem 0 0.5rem;
+		font-size: 0.7rem;
+		color: var(--muted);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+	}
+
+	.pr-chips {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.35rem;
+	}
+
+	.pr-chips li {
+		font-family: var(--mono);
+		font-size: 0.72rem;
+		padding: 0.2rem 0.55rem;
+		border: 1px solid var(--line-2);
+		border-radius: 999px;
+		color: var(--text-2);
+	}
+
+	.pr-botones {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-top: 1.3rem;
+	}
+
+	.pr-botones .boton {
+		padding: 0.65rem 1.1rem;
+		font-size: 0.85rem;
+	}
+
+	.boton-ia {
+		border-color: rgba(255, 106, 43, 0.6);
+		color: #ffb08c;
+	}
+
+	.boton-ia:hover {
+		border-color: var(--accent);
+		color: var(--text);
+		background: rgba(255, 106, 43, 0.15);
+	}
+
+	.pr-navegador {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.pr-direccion {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		margin: 0.6rem 0.75rem;
+		padding: 0.45rem 0.8rem;
+		font-size: 0.78rem;
+		border-radius: 999px;
+		background: rgba(0, 0, 0, 0.35);
+		border: 1px solid var(--line);
+	}
+
+	.pr-candado {
+		color: var(--ok);
+		font-size: 0.6rem;
+	}
+
+	.pr-url {
+		flex: 1;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.pr-direccion a {
+		color: var(--muted);
+		white-space: nowrap;
+	}
+
+	.pr-direccion a:hover {
+		color: var(--accent);
+	}
+
+	iframe {
+		flex: 1;
+		width: 100%;
+		min-height: 0;
+		border: none;
+		border-top: 1px solid var(--line);
+		background: #fff;
+	}
+
+	.pr-nota {
+		padding: 0.45rem 0.9rem;
+		font-size: 0.72rem;
+		color: var(--muted);
+		border-top: 1px solid var(--line);
+	}
+
+	@media (max-width: 680px) {
+		.pr-resumen {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

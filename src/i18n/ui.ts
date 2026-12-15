@@ -6,7 +6,8 @@
 //    1. Añádelo a `idiomas` y a `locales` en astro.config.mjs.
 //    2. Copia el bloque `en` de `textos` (y de los proyectos en
 //       src/i18n/proyectos.ts) y tradúcelo.
-//    3. Crea src/pages/<idioma>/index.astro (copia src/pages/en/index.astro).
+//    3. Crea src/pages/<idioma>/index.astro y src/pages/<idioma>/simple/index.astro
+//       (copia los de src/pages/en/). Los textos del escritorio están en src/i18n/os.ts.
 // =====================================================================
 
 export const idiomas = {
@@ -24,8 +25,13 @@ export function getIdioma(locale: string | undefined): Idioma {
 }
 
 /** Ruta de la página de inicio en cada idioma: "/", "/en/", "/de/". */
-export function rutaIdioma(idioma: Idioma): string {
-	return idioma === idiomaPorDefecto ? '/' : `/${idioma}/`;
+export function rutaIdioma(idioma: Idioma, subruta = ''): string {
+	return (idioma === idiomaPorDefecto ? '/' : `/${idioma}/`) + subruta;
+}
+
+/** Versión simple (una sola página con scroll): "/simple/", "/en/simple/"… */
+export function rutaSimple(idioma: Idioma): string {
+	return rutaIdioma(idioma, 'simple/');
 }
 
 const es = {
@@ -34,12 +40,6 @@ const es = {
 		descripcion:
 			'Portfolio de Alejandro Rodríguez Mera, desarrollador Full Stack en Sanlúcar de Barrameda (Cádiz). Webs y apps con Astro, Next.js, Flutter y Supabase, construidas con IA y revisadas a mano. Técnico Superior en DAM y máster en IA y Big Data.',
 		saltar: 'Saltar al contenido',
-	},
-	intro: {
-		orden: 'construye el portfolio de alejandro',
-		generando: 'generando componentes…',
-		listo: 'listo en',
-		saltar: 'pulsa cualquier tecla para saltar',
 	},
 	nav: {
 		proyectos: 'Proyectos',
@@ -164,12 +164,6 @@ const en: Textos = {
 			"Portfolio of Alejandro Rodríguez Mera, Full Stack developer based in Sanlúcar de Barrameda (Cádiz, Spain). Websites and apps with Astro, Next.js, Flutter and Supabase, built with AI and reviewed by hand. Cross-platform app development graduate with a master's in AI and Big Data.",
 		saltar: 'Skip to content',
 	},
-	intro: {
-		orden: "build alejandro's portfolio",
-		generando: 'generating components…',
-		listo: 'ready in',
-		saltar: 'press any key to skip',
-	},
 	nav: {
 		proyectos: 'Projects',
 		comoTrabajo: 'How I work',
@@ -291,12 +285,6 @@ const de: Textos = {
 			'Portfolio von Alejandro Rodríguez Mera, Full-Stack-Entwickler aus Sanlúcar de Barrameda (Cádiz, Spanien). Websites und Apps mit Astro, Next.js, Flutter und Supabase, mit KI entwickelt und von Hand geprüft. Ausbildung in plattformübergreifender App-Entwicklung (DAM) und Master in KI und Big Data.',
 		saltar: 'Zum Inhalt springen',
 	},
-	intro: {
-		orden: 'baue das portfolio von alejandro',
-		generando: 'komponenten werden erzeugt…',
-		listo: 'fertig in',
-		saltar: 'beliebige Taste zum Überspringen',
-	},
 	nav: {
 		proyectos: 'Projekte',
 		comoTrabajo: 'Arbeitsweise',
@@ -351,7 +339,7 @@ const de: Textos = {
 		proyectos: 'Projekte',
 		enProduccion: 'online',
 		online: 'online',
-		produccion: 'online',
+		produccion: 'live',
 		appMovil: 'Mobile App',
 		verWeb: 'Website',
 		codigo: 'Code',

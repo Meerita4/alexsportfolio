@@ -1,0 +1,101 @@
+---
+import Icono from '../Icono.astro';
+import { textosOS } from '../../../i18n/os';
+import { getIdioma } from '../../../i18n/ui';
+
+const t = textosOS[getIdioma(Astro.currentLocale)].papelera;
+---
+
+<div class="papelera">
+	<p class="pa-intro">{t.intro}</p>
+	<ul class="pa-lista">
+		{t.items.map(([nombre, nota]) => (
+			<li>
+				<details>
+					<summary><Icono nombre="archivo" tamano={18} /><span class="mono">{nombre}</span></summary>
+					<p>{nota}</p>
+				</details>
+			</li>
+		))}
+	</ul>
+	<div class="pa-pie">
+		<button type="button" class="boton" data-vaciar>{t.vaciar}</button>
+		<p class="pa-aviso" role="status" data-aviso={t.noSeVacia}></p>
+	</div>
+</div>
+
+<style>
+	.pa-intro {
+		color: var(--text-2);
+		font-size: 0.92rem;
+		margin-bottom: 1rem;
+	}
+
+	.pa-lista {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border-top: 1px solid var(--line);
+	}
+
+	.pa-lista li {
+		border-bottom: 1px solid var(--line);
+	}
+
+	summary {
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
+		padding: 0.7rem 0.25rem;
+		font-size: 0.85rem;
+		cursor: pointer;
+		list-style: none;
+		color: var(--muted);
+		text-decoration: line-through;
+		text-decoration-color: rgba(255, 106, 43, 0.6);
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	summary:hover,
+	details[open] summary {
+		color: var(--text);
+	}
+
+	details p {
+		padding: 0 0.25rem 0.9rem 2.15rem;
+		font-size: 0.88rem;
+		color: var(--text-2);
+	}
+
+	.pa-pie {
+		display: flex;
+		align-items: center;
+		flex-wrap: wrap;
+		gap: 0.8rem;
+		margin-top: 1.2rem;
+	}
+
+	.pa-pie .boton {
+		padding: 0.6rem 1rem;
+		font-size: 0.82rem;
+	}
+
+	.pa-aviso {
+		font-size: 0.85rem;
+		color: var(--accent);
+	}
+</style>
+
+<script>
+	document.querySelector('[data-vaciar]')?.addEventListener('click', () => {
+		const aviso = document.querySelector<HTMLElement>('.pa-aviso');
+		if (aviso) aviso.textContent = aviso.dataset.aviso ?? '';
+		document.querySelector('.ventana[data-ventana="papelera"]')?.animate(
+			[{ transform: 'translateX(0)' }, { transform: 'translateX(-8px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(0)' }],
+			{ duration: 300 },
+		);
+	});
+</script>

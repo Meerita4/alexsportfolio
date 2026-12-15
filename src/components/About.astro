@@ -1,12 +1,13 @@
 ---
 import { useTextos } from '../i18n/ui';
+import { tecnologias } from '../i18n/datos';
 const t = useTextos(Astro.currentLocale).sobreMi;
 
 const grupos = [
-	{ nombre: t.grupos.web, lista: ['TypeScript', 'JavaScript', 'React', 'Next.js', 'Astro', 'Tailwind CSS', 'HTML5', 'CSS3'] },
-	{ nombre: t.grupos.movil, lista: ['Flutter', 'Dart', 'Node.js', 'Java', 'C++', 'Qt', 'Supabase', 'PostgreSQL', 'MongoDB', 'Firebase'] },
+	{ nombre: t.grupos.web, lista: tecnologias.web },
+	{ nombre: t.grupos.movil, lista: tecnologias.movil },
 	{ nombre: t.grupos.ia, lista: t.iaLista },
-	{ nombre: t.grupos.herramientas, lista: ['Git', 'GitHub', 'Vercel', 'VS Code'] },
+	{ nombre: t.grupos.herramientas, lista: tecnologias.herramientas },
 ];
 ---
 

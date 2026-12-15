@@ -1,0 +1,184 @@
+---
+import { textosOS } from '../../../i18n/os';
+import { getIdioma, rutaSimple, textos } from '../../../i18n/ui';
+
+const idioma = getIdioma(Astro.currentLocale);
+const t = textosOS[idioma].bienvenida;
+const hero = textos[idioma].hero;
+---
+
+<div class="bienvenida">
+	<div class="b-cabecera">
+		<picture class="b-foto">
+			<source srcset="/images/ale.webp" type="image/webp" />
+			<img src="/images/ale.jpg" alt={hero.altFoto} width="640" height="640" />
+		</picture>
+		<div>
+			<p class="b-estado mono"><span class="punto"></span>{hero.estado}</p>
+			<h3 class="b-hola">{t.hola}</h3>
+			<p class="b-texto">{t.texto}</p>
+			<div class="b-botones">
+				<button type="button" class="boton boton-claro" data-abrir="proyectos">{t.verProyectos}</button>
+				<button type="button" class="boton" data-abrir="nuevo">{t.trabajemos}</button>
+			</div>
+		</div>
+	</div>
+
+	<div class="b-consejos">
+		<p class="mono b-etiqueta">{t.consejosTitulo}</p>
+		<ul>
+			{t.consejos.map(([tecla, texto]) => (
+				<li><kbd class="mono">{tecla}</kbd><span>{texto}</span></li>
+			))}
+		</ul>
+	</div>
+
+	<p class="b-prisa">{t.prisa} <a href={rutaSimple(idioma)}>{t.verSimple} →</a></p>
+</div>
+
+<style>
+	.bienvenida {
+		display: flex;
+		flex-direction: column;
+		gap: 1.5rem;
+	}
+
+	.b-cabecera {
+		display: grid;
+		grid-template-columns: 150px 1fr;
+		gap: 1.5rem;
+		align-items: start;
+	}
+
+	.b-foto img {
+		width: 150px;
+		height: auto;
+		aspect-ratio: 4 / 5;
+		object-fit: cover;
+		object-position: 100% 50%;
+		border-radius: 12px;
+		filter: grayscale(0.3);
+		border: 1px solid var(--line-2);
+	}
+
+	.b-estado {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-size: 0.75rem;
+		color: var(--ok);
+	}
+
+	.punto {
+		width: 8px;
+		height: 8px;
+		border-radius: 50%;
+		background: var(--ok);
+		box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.6);
+		animation: latido 2s infinite;
+	}
+
+	@keyframes latido {
+		70% {
+			box-shadow: 0 0 0 8px rgba(61, 220, 132, 0);
+		}
+		100% {
+			box-shadow: 0 0 0 0 rgba(61, 220, 132, 0);
+		}
+	}
+
+	.b-hola {
+		margin: 0.4rem 0 0.6rem;
+		font-size: clamp(1.6rem, 3vw, 2.2rem);
+		line-height: 1.05;
+		letter-spacing: -0.03em;
+	}
+
+	.b-texto {
+		color: var(--text-2);
+		font-size: 0.98rem;
+	}
+
+	.b-botones {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+		margin-top: 1.1rem;
+	}
+
+	.b-botones .boton {
+		padding: 0.75rem 1.25rem;
+		font-size: 0.92rem;
+	}
+
+	.b-consejos {
+		padding: 1rem 1.1rem;
+		border: 1px solid var(--line);
+		border-radius: 12px;
+		background: rgba(255, 255, 255, 0.02);
+	}
+
+	.b-etiqueta {
+		font-size: 0.72rem;
+		color: var(--muted);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		margin-bottom: 0.6rem;
+	}
+
+	.b-consejos ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.55rem 1.25rem;
+		font-size: 0.88rem;
+		color: var(--text-2);
+	}
+
+	.b-consejos li {
+		display: flex;
+		align-items: baseline;
+		gap: 0.6rem;
+	}
+
+	kbd {
+		flex-shrink: 0;
+		padding: 0.1rem 0.45rem;
+		border: 1px solid var(--line-2);
+		border-bottom-width: 2px;
+		border-radius: 6px;
+		font-size: 0.72rem;
+		color: var(--text);
+	}
+
+	.b-prisa {
+		font-size: 0.88rem;
+		color: var(--muted);
+	}
+
+	.b-prisa a {
+		color: var(--text);
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.b-prisa a:hover {
+		color: var(--accent);
+	}
+
+	@media (max-width: 560px) {
+		.b-cabecera {
+			grid-template-columns: 1fr;
+		}
+
+		.b-foto img {
+			width: 110px;
+		}
+
+		.b-consejos ul {
+			grid-template-columns: 1fr;
+		}
+	}
+</style>

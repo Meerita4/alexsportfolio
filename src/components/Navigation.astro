@@ -1,5 +1,5 @@
 ---
-import { getIdioma, idiomas, rutaIdioma, textos, type Idioma } from '../i18n/ui';
+import { getIdioma, idiomas, rutaIdioma, rutaSimple, textos, type Idioma } from '../i18n/ui';
 
 const idioma = getIdioma(Astro.currentLocale);
 const t = textos[idioma].nav;
@@ -29,7 +29,7 @@ const enlaces = [
 			<div class="idiomas mono" role="group" aria-label={t.idioma}>
 				{lista.map((l) => (
 					<a
-						href={rutaIdioma(l)}
+						href={rutaSimple(l)}
 						hreflang={l}
 						lang={l}
 						data-idioma={l}

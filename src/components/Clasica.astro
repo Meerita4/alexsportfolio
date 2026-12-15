@@ -1,6 +1,7 @@
 ---
+// Versión simple del portfolio: una sola página con scroll, para quien tenga prisa.
 import Layout from '../layouts/Layout.astro';
-import Intro from './Intro.astro';
+import { rutaSimple } from '../i18n/ui';
 import Navigation from './Navigation.astro';
 import Hero from './Hero.astro';
 import Projects from './Projects.astro';
@@ -12,8 +13,7 @@ import Terminal from './Terminal.astro';
 import LanguageSuggestion from './LanguageSuggestion.astro';
 ---
 
-<Layout>
-	<Intro />
+<Layout ruta={rutaSimple}>
 	<Navigation />
 	<main>
 		<Hero />

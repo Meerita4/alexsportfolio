@@ -1,0 +1,173 @@
+---
+import { getIdioma, textos } from '../../../i18n/ui';
+import { tecnologias } from '../../../i18n/datos';
+
+const t = textos[getIdioma(Astro.currentLocale)].sobreMi;
+const grupos = [
+	{ nombre: t.grupos.web, lista: tecnologias.web },
+	{ nombre: t.grupos.movil, lista: tecnologias.movil },
+	{ nombre: t.grupos.ia, lista: t.iaLista, ia: true },
+	{ nombre: t.grupos.herramientas, lista: tecnologias.herramientas },
+];
+---
+
+<div class="sobre">
+	<div class="s-bio">
+		{t.parrafos.map((p) => <p>{p}</p>)}
+	</div>
+
+	<div class="s-columnas">
+		<section>
+			<h3 class="mono s-etiqueta">{t.trayectoria}</h3>
+			<ul class="s-lista">
+				{t.trabajos.map((j) => (
+					<li>
+						<span class="mono s-cuando">{j.fecha}</span>
+						<div><p class="s-puesto">{j.puesto}</p><p class="s-donde">{j.donde}</p></div>
+					</li>
+				))}
+			</ul>
+		</section>
+		<section>
+			<h3 class="mono s-etiqueta">{t.formacion}</h3>
+			<ul class="s-lista">
+				{t.estudios.map((e) => (
+					<li>
+						<span class="mono s-cuando">{e.tipo}</span>
+						<p class="s-puesto">{e.titulo}</p>
+					</li>
+				))}
+			</ul>
+		</section>
+	</div>
+
+	<section>
+		<h3 class="mono s-etiqueta">{t.tecnologias}</h3>
+		<div class="s-grupos">
+			{grupos.map((g) => (
+				<div class="s-grupo">
+					<span class="s-nombre">{g.nombre}</span>
+					<ul class:list={['chips', { ia: g.ia }]}>{g.lista.map((s) => <li>{s}</li>)}</ul>
+				</div>
+			))}
+		</div>
+	</section>
+</div>
+
+<style>
+	.sobre {
+		display: flex;
+		flex-direction: column;
+		gap: 1.6rem;
+	}
+
+	.s-bio p {
+		color: var(--text-2);
+	}
+
+	.s-bio p:first-child {
+		color: var(--text);
+		font-size: 1.15rem;
+		line-height: 1.45;
+		margin-bottom: 0.7rem;
+	}
+
+	.s-columnas {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 1.5rem;
+	}
+
+	.s-etiqueta {
+		font-size: 0.72rem;
+		font-weight: 500;
+		color: var(--muted);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		margin-bottom: 0.7rem;
+	}
+
+	.s-lista {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		border-top: 1px solid var(--line);
+	}
+
+	.s-lista li {
+		display: grid;
+		grid-template-columns: 6.5rem 1fr;
+		gap: 0.75rem;
+		padding: 0.7rem 0;
+		border-bottom: 1px solid var(--line);
+		font-size: 0.92rem;
+	}
+
+	.s-cuando {
+		font-size: 0.75rem;
+		color: var(--accent);
+		padding-top: 0.15rem;
+	}
+
+	.s-puesto {
+		font-weight: 600;
+		line-height: 1.35;
+	}
+
+	.s-donde {
+		color: var(--muted);
+		font-size: 0.85rem;
+	}
+
+	.s-grupos {
+		display: grid;
+		gap: 0.8rem;
+	}
+
+	.s-grupo {
+		display: grid;
+		grid-template-columns: 9.5rem 1fr;
+		gap: 0.75rem;
+		align-items: start;
+	}
+
+	.s-nombre {
+		font-size: 0.85rem;
+		color: var(--muted);
+		padding-top: 0.25rem;
+	}
+
+	.chips {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+
+	.chips li {
+		font-family: var(--mono);
+		font-size: 0.75rem;
+		padding: 0.25rem 0.6rem;
+		border: 1px solid var(--line-2);
+		border-radius: 999px;
+		color: var(--text-2);
+	}
+
+	.chips.ia li {
+		border-color: rgba(255, 106, 43, 0.5);
+		color: #ffb08c;
+	}
+
+	@media (max-width: 620px) {
+		.s-columnas,
+		.s-grupo {
+			grid-template-columns: 1fr;
+		}
+
+		.s-grupo {
+			gap: 0.4rem;
+		}
+	}
+</style>

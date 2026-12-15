@@ -1,0 +1,1837 @@
+---
+// =====================================================================
+//  AleOS: el portfolio como un escritorio.
+//  Iconos, ventanas que se mueven y cambian de tamaño, barra de tareas,
+//  menú de inicio, menú contextual, terminal y widgets en vivo.
+//  Los proyectos salen solos de src/i18n/proyectos.ts.
+// =====================================================================
+import Layout from '../../layouts/Layout.astro';
+import LanguageSuggestion from '../LanguageSuggestion.astro';
+import Ventana from './Ventana.astro';
+import Icono, { type NombreIcono } from './Icono.astro';
+import Bienvenida from './apps/Bienvenida.astro';
+import SobreMi from './apps/SobreMi.astro';
+import Proyectos from './apps/Proyectos.astro';
+import Proyecto from './apps/Proyecto.astro';
+import LaboratorioIA from './apps/LaboratorioIA.astro';
+import TerminalApp from './apps/TerminalApp.astro';
+import NuevoProyecto from './apps/NuevoProyecto.astro';
+import ContactoApp from './apps/ContactoApp.astro';
+import Papelera from './apps/Papelera.astro';
+import { getIdioma, idiomas, rutaIdioma, rutaSimple, textos, type Idioma } from '../../i18n/ui';
+import { textosOS } from '../../i18n/os';
+import { proyectos, slug } from '../../i18n/proyectos';
+
+const idioma = getIdioma(Astro.currentLocale);
+const t = textosOS[idioma];
+const ui = textos[idioma];
+const listaIdiomas = Object.keys(idiomas) as Idioma[];
+const enVivo = proyectos.filter((p) => p.web);
+
+interface App {
+	id: string;
+	nombre: string;
+	icono: NombreIcono;
+	color: string;
+	tinta?: string;
+	ancho: number;
+	alto: number;
+	sinMargen?: boolean;
+	foto?: boolean;
+}
+
+const apps: App[] = [
+	{ id: 'bienvenida', nombre: t.apps.bienvenida, icono: 'inicio', color: '#ececf0', tinta: '#111', ancho: 660, alto: 560 },
+	{ id: 'sobre-mi', nombre: t.apps.sobreMi, icono: 'usuario', color: '#2a2a31', ancho: 800, alto: 640, foto: true },
+	{ id: 'proyectos', nombre: t.apps.proyectos, icono: 'carpeta', color: 'linear-gradient(145deg, #ff8a4c, #ff5a1f)', ancho: 800, alto: 560 },
+	{ id: 'ia', nombre: t.apps.ia, icono: 'ia', color: 'linear-gradient(145deg, #ff6a2b, #c2185b)', ancho: 780, alto: 680 },
+	{ id: 'terminal', nombre: t.apps.terminal, icono: 'terminal', color: '#050506', tinta: '#3ddc84', ancho: 700, alto: 440, sinMargen: true },
+	{ id: 'nuevo', nombre: t.apps.nuevo, icono: 'nuevo', color: 'linear-gradient(145deg, #5af0a0, #1fae63)', tinta: '#06210f', ancho: 660, alto: 640 },
+	{ id: 'contacto', nombre: t.apps.contacto, icono: 'correo', color: 'linear-gradient(145deg, #6aa5ff, #2f6fe0)', ancho: 640, alto: 660 },
+	{ id: 'papelera', nombre: t.apps.papelera, icono: 'papelera', color: '#3a3a42', ancho: 540, alto: 440 },
+];
+
+const estilo = (a: App) => `--color: ${a.color}; --tinta: ${a.tinta ?? '#fff'}`;
+const lineasArranque = t.arranque.lineas.map((l) => l.replace('{n}', String(proyectos.length)).replace('{vivos}', String(enVivo.length)));
+const fondos = ['brasas', 'rejilla', 'tinta'];
+---
+
+<Layout intro cursor={false} clase="os">
+	<!-- Arranque: solo la primera visita (lo decide Layout antes de pintar) -->
+	<div class="arranque mono" aria-hidden="true">
+		<div class="ar-caja">
+			<p class="ar-marca">AleOS <span>1.0</span></p>
+			<ul class="ar-lineas">
+				<li>Alejandro Rodríguez Mera</li>
+				{lineasArranque.map((l) => <li><span class="ar-ok">[ OK ]</span> {l}</li>)}
+			</ul>
+			<p class="ar-iniciando">{t.arranque.iniciando}<span class="ar-puntos"></span></p>
+			<div class="ar-barra"><span></span></div>
+			<p class="ar-saltar">{t.arranque.saltar}</p>
+		</div>
+	</div>
+
+	<noscript>
+		<p class="sin-js">{t.escritorio.sinJs} <a href={rutaSimple(idioma)}>{t.escritorio.verSimple} →</a></p>
+	</noscript>
+
+	<main id="contenido" class="escritorio" data-fondos={fondos.join(',')}>
+		<h1 class="sr-only">Alejandro Rodríguez Mera — {ui.meta.titulo}</h1>
+
+		<div class="fondo" aria-hidden="true">
+			<span class="mancha m1"></span>
+			<span class="mancha m2"></span>
+			<span class="mancha m3"></span>
+			<p class="firma"><span>Alejandro</span><span class="hueca">Rodríguez</span></p>
+		</div>
+
+		<nav class="iconos" aria-label={t.escritorio.titulo}>
+			{apps.map((a) => (
+				<button type="button" class="icono" data-icono={a.id} title={t.escritorio.ayudaIconos} style={estilo(a)}>
+					<span class:list={['tile', { foto: a.foto }]}>
+						{a.foto ? <img src="/images/ale.webp" alt="" width="64" height="64" /> : <Icono nombre={a.icono} tamano={26} />}
+					</span>
+					<span class="icono-nombre">{a.nombre}</span>
+				</button>
+			))}
+		</nav>
+
+		<aside class="widgets">
+			<section class="widget w-perfil">
+				<img src="/images/ale.webp" alt="" width="64" height="64" />
+				<div>
+					<p class="w-nombre">Alejandro Rodríguez Mera</p>
+					<p class="w-estado mono"><span class="punto"></span>{t.widgets.estado}</p>
+					<p class="w-lugar mono">{ui.hero.ubicacion} · <span data-reloj-local></span></p>
+				</div>
+			</section>
+
+			<section class="widget w-vivo">
+				<p class="w-titulo mono">{t.widgets.vivo}</p>
+				<ul>
+					{enVivo.map((p) => (
+						<li>
+							<button type="button" data-abrir={`p-${slug(p)}`} data-ping={p.web} data-fallo={ui.proyectos.produccion}>
+								<span class="pr-punto"></span>
+								<span class="w-proyecto">{p.titulo}</span>
+								<span class="w-ms mono" data-ping-texto>{t.widgets.comprobando}</span>
+							</button>
+						</li>
+					))}
+				</ul>
+			</section>
+
+			<button type="button" class="widget w-siguiente" data-abrir="nuevo">
+				<span class="w-titulo mono">{t.widgets.siguiente}</span>
+				<span class="w-texto">{t.widgets.siguienteTexto}</span>
+				<span class="w-ir">{t.widgets.siguienteBoton} →</span>
+			</button>
+		</aside>
+
+		<div class="ventanas">
+			<Ventana id="bienvenida" titulo={t.apps.bienvenida} icono="inicio" color="#ececf0" ancho={660} alto={560}><Bienvenida /></Ventana>
+			<Ventana id="sobre-mi" titulo={t.apps.sobreMi} icono="usuario" color="#2a2a31" ancho={800} alto={640}><SobreMi /></Ventana>
+			<Ventana id="proyectos" titulo={t.apps.proyectos} icono="carpeta" color="#ff6a2b" ancho={800} alto={560}><Proyectos /></Ventana>
+			{proyectos.map((p) => (
+				<Ventana id={`p-${slug(p)}`} titulo={p.titulo} icono={p.web ? 'web' : 'movil'} color="#ff6a2b" ancho={940} alto={660} sinMargen>
+					<Proyecto proyecto={p} id={`p-${slug(p)}`} />
+				</Ventana>
+			))}
+			<Ventana id="ia" titulo={t.apps.ia} icono="ia" color="linear-gradient(145deg, #ff6a2b, #c2185b)" ancho={780} alto={680}><LaboratorioIA /></Ventana>
+			<Ventana id="terminal" titulo={t.apps.terminal} icono="terminal" color="#1a1a1f" ancho={700} alto={440} sinMargen>
+				<TerminalApp apps={apps.map((a) => ({ id: a.id, nombre: a.nombre }))} />
+			</Ventana>
+			<Ventana id="nuevo" titulo={t.apps.nuevo} icono="nuevo" color="#1fae63" ancho={660} alto={640}><NuevoProyecto /></Ventana>
+			<Ventana id="contacto" titulo={t.apps.contacto} icono="correo" color="#2f6fe0" ancho={640} alto={660}><ContactoApp /></Ventana>
+			<Ventana id="papelera" titulo={t.apps.papelera} icono="papelera" color="#3a3a42" ancho={540} alto={440}><Papelera /></Ventana>
+		</div>
+	</main>
+
+	<!-- Barra de tareas -->
+	<footer class="barra-tareas">
+		<button type="button" class="b-inicio" data-menu-inicio aria-expanded="false" aria-controls="menu-inicio" aria-label={t.inicio.boton}>
+			<span>AR<i>.</i></span>
+		</button>
+		<ul class="b-tareas" data-tareas aria-label={t.barra.ventanas}></ul>
+		<div class="b-bandeja">
+			<div class="b-idiomas mono" role="group" aria-label={ui.nav.idioma}>
+				{listaIdiomas.map((l) => (
+					<a href={rutaIdioma(l)} hreflang={l} lang={l} data-idioma={l} aria-current={l === idioma ? 'page' : undefined} title={idiomas[l].nombre}>
+						{idiomas[l].corto}
+					</a>
+				))}
+			</div>
+			<button type="button" class="b-sonido" data-sonido aria-pressed="false" aria-label={t.barra.sonidoOn} data-on={t.barra.sonidoOff} data-off={t.barra.sonidoOn}>
+				<Icono nombre="silencio" tamano={18} class="i-off" />
+				<Icono nombre="sonido" tamano={18} class="i-on" />
+			</button>
+			<p class="b-reloj mono"><span data-hora></span><span data-fecha></span></p>
+		</div>
+	</footer>
+
+	<!-- Menú de inicio -->
+	<div class="menu-inicio" id="menu-inicio" hidden>
+		<div class="mi-perfil">
+			<img src="/images/ale.webp" alt="" width="56" height="56" />
+			<div>
+				<p class="mi-nombre">Alejandro Rodríguez Mera</p>
+				<p class="mi-rol mono">{t.inicio.rol}</p>
+			</div>
+		</div>
+		<p class="mi-etiqueta mono">{t.inicio.apps}</p>
+		<ul class="mi-apps">
+			{apps.map((a) => (
+				<li>
+					<button type="button" data-abrir={a.id} style={estilo(a)}>
+						<span class:list={['tile', 'mini', { foto: a.foto }]}>
+							{a.foto ? <img src="/images/ale.webp" alt="" width="32" height="32" /> : <Icono nombre={a.icono} tamano={16} />}
+						</span>
+						{a.nombre}
+					</button>
+				</li>
+			))}
+		</ul>
+		<div class="mi-pie">
+			<a href={rutaSimple(idioma)} class="mi-simple">{t.inicio.simple} →</a>
+			<button type="button" class="mi-apagar" data-apagar><Icono nombre="apagar" tamano={16} />{t.inicio.apagar}</button>
+		</div>
+	</div>
+
+	<!-- Menú contextual del escritorio -->
+	<div class="menu-contextual" role="menu" hidden>
+		<button type="button" role="menuitem" data-abrir="terminal"><Icono nombre="terminal" tamano={16} />{t.menu.abrirTerminal}<kbd>/</kbd></button>
+		<button type="button" role="menuitem" data-abrir="nuevo"><Icono nombre="nuevo" tamano={16} />{t.menu.nuevoProyecto}</button>
+		<button type="button" role="menuitem" data-cambiar-fondo><Icono nombre="web" tamano={16} />{t.menu.fondo}</button>
+		<hr />
+		<a role="menuitem" href={rutaSimple(idioma)}><Icono nombre="archivo" tamano={16} />{t.menu.simple}</a>
+	</div>
+
+	<!-- Pantalla de apagado -->
+	<div class="apagado" hidden>
+		<p class="ap-titulo">{t.inicio.apagado}</p>
+		<p class="ap-sub">{t.inicio.apagadoSub}</p>
+		<button type="button" class="boton boton-claro" data-encender><Icono nombre="apagar" tamano={18} />{t.inicio.encender}</button>
+	</div>
+
+	<LanguageSuggestion />
+</Layout>
+
+<style is:global>
+	/* ---------- Base del escritorio ---------- */
+	body.os {
+		overflow: hidden;
+		height: 100dvh;
+		font-size: 1rem;
+		touch-action: manipulation;
+	}
+
+	.os .lang-suggestion {
+		bottom: 76px;
+		z-index: 6500;
+	}
+
+	.sin-js {
+		position: fixed;
+		inset: auto 1rem 5rem;
+		z-index: 7000;
+		padding: 1rem;
+		border-radius: 12px;
+		background: var(--surface-2);
+		text-align: center;
+	}
+
+	.sin-js a {
+		text-decoration: underline;
+	}
+
+	.escritorio {
+		position: fixed;
+		inset: 0 0 68px 0;
+		overflow: hidden;
+		overflow: clip;
+	}
+
+	/* ---------- Fondos de pantalla ---------- */
+	.fondo {
+		position: absolute;
+		inset: 0 0 -68px 0;
+		overflow: hidden;
+		background: #08080a;
+		transition: background 0.6s;
+	}
+
+	.mancha {
+		position: absolute;
+		border-radius: 50%;
+		filter: blur(90px);
+		opacity: 0.55;
+		animation: deriva 24s ease-in-out infinite alternate;
+		transition: opacity 0.6s;
+	}
+
+	.m1 {
+		width: 52vmax;
+		height: 52vmax;
+		right: -14vmax;
+		bottom: -22vmax;
+		background: radial-gradient(circle, #ff6a2b, transparent 65%);
+	}
+
+	.m2 {
+		width: 36vmax;
+		height: 36vmax;
+		left: 30vw;
+		top: -20vmax;
+		background: radial-gradient(circle, #8a1f4d, transparent 65%);
+		animation-duration: 30s;
+		animation-delay: -8s;
+		opacity: 0.4;
+	}
+
+	.m3 {
+		width: 26vmax;
+		height: 26vmax;
+		left: -8vmax;
+		bottom: 10vh;
+		background: radial-gradient(circle, #3a1608, transparent 65%);
+		animation-duration: 20s;
+	}
+
+	@keyframes deriva {
+		to {
+			transform: translate(-6vmax, -4vmax) scale(1.12);
+		}
+	}
+
+	.fondo::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		opacity: 0.18;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+		pointer-events: none;
+	}
+
+	.escritorio[data-fondo='rejilla'] .fondo {
+		background:
+			linear-gradient(to top, rgba(255, 106, 43, 0.22), transparent 45%),
+			linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 48px 48px,
+			linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px) 0 0 / 48px 48px,
+			#09090b;
+	}
+
+	.escritorio[data-fondo='rejilla'] .mancha {
+		opacity: 0.12;
+	}
+
+	.escritorio[data-fondo='tinta'] .fondo {
+		background: #0d0d10;
+	}
+
+	.escritorio[data-fondo='tinta'] .mancha {
+		opacity: 0;
+	}
+
+	.firma {
+		position: absolute;
+		left: clamp(7.5rem, 12vw, 10rem);
+		bottom: calc(68px + 1.5rem);
+		display: flex;
+		flex-direction: column;
+		font-size: clamp(3.5rem, 9vw, 8.5rem);
+		font-weight: 700;
+		letter-spacing: -0.05em;
+		line-height: 0.85;
+		color: rgba(236, 236, 240, 0.07);
+		user-select: none;
+	}
+
+	.firma .hueca {
+		color: transparent;
+		-webkit-text-stroke: 1.5px rgba(236, 236, 240, 0.12);
+	}
+
+	.escritorio[data-fondo='tinta'] .firma {
+		color: rgba(236, 236, 240, 0.1);
+	}
+
+	/* ---------- Iconos ---------- */
+	.iconos {
+		position: absolute;
+		top: 14px;
+		left: 10px;
+		bottom: 14px;
+		display: grid;
+		grid-auto-flow: column;
+		grid-template-rows: repeat(auto-fill, 100px);
+		grid-auto-columns: 96px;
+		gap: 4px;
+		z-index: 1;
+	}
+
+	.icono {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.5rem 0.25rem;
+		font: inherit;
+		color: var(--text);
+		background: none;
+		border: 1px solid transparent;
+		border-radius: 12px;
+		cursor: default;
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.icono:hover {
+		background: rgba(255, 255, 255, 0.06);
+	}
+
+	.icono.seleccionado {
+		background: rgba(255, 106, 43, 0.18);
+		border-color: rgba(255, 106, 43, 0.45);
+	}
+
+	.tile {
+		display: grid;
+		place-items: center;
+		width: 54px;
+		height: 54px;
+		border-radius: 15px;
+		background: var(--color);
+		color: var(--tinta);
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 10px 24px rgba(0, 0, 0, 0.45);
+		overflow: hidden;
+		transition: transform 0.25s var(--ease);
+	}
+
+	.icono:hover .tile {
+		transform: translateY(-2px) scale(1.04);
+	}
+
+	.icono:active .tile {
+		transform: scale(0.94);
+	}
+
+	.tile.foto img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: 100% 50%;
+	}
+
+	.icono-nombre {
+		font-size: 0.74rem;
+		line-height: 1.2;
+		text-align: center;
+		text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+	}
+
+	/* ---------- Widgets ---------- */
+	.widgets {
+		position: absolute;
+		top: 14px;
+		right: 14px;
+		width: 300px;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		z-index: 1;
+	}
+
+	.widget {
+		padding: 0.9rem 1rem;
+		border-radius: 16px;
+		background: rgba(18, 18, 22, 0.62);
+		border: 1px solid var(--line);
+		backdrop-filter: blur(18px);
+		-webkit-backdrop-filter: blur(18px);
+		box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+	}
+
+	.w-perfil {
+		display: flex;
+		gap: 0.85rem;
+		align-items: center;
+	}
+
+	.w-perfil img {
+		width: 56px;
+		height: 56px;
+		border-radius: 50%;
+		object-fit: cover;
+		object-position: 100% 50%;
+		border: 2px solid rgba(61, 220, 132, 0.6);
+	}
+
+	.w-nombre {
+		font-weight: 600;
+		font-size: 0.92rem;
+		line-height: 1.25;
+	}
+
+	.w-estado {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		margin-top: 0.2rem;
+		font-size: 0.7rem;
+		color: var(--ok);
+	}
+
+	.w-lugar {
+		margin-top: 0.15rem;
+		font-size: 0.66rem;
+		color: var(--muted);
+	}
+
+	.punto {
+		width: 7px;
+		height: 7px;
+		border-radius: 50%;
+		background: var(--ok);
+		animation: latido-os 2s infinite;
+	}
+
+	@keyframes latido-os {
+		0% {
+			box-shadow: 0 0 0 0 rgba(61, 220, 132, 0.6);
+		}
+		70%,
+		100% {
+			box-shadow: 0 0 0 7px rgba(61, 220, 132, 0);
+		}
+	}
+
+	.w-titulo {
+		display: block;
+		font-size: 0.66rem;
+		color: var(--muted);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		margin-bottom: 0.4rem;
+	}
+
+	.w-vivo ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.w-vivo button {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+		width: 100%;
+		padding: 0.45rem 0.35rem;
+		font: inherit;
+		font-size: 0.85rem;
+		color: var(--text);
+		text-align: left;
+		background: none;
+		border: none;
+		border-radius: 8px;
+		cursor: pointer;
+	}
+
+	.w-vivo button:hover {
+		background: rgba(255, 255, 255, 0.06);
+	}
+
+	.w-proyecto {
+		flex: 1;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.w-ms {
+		font-size: 0.68rem;
+		color: var(--muted);
+		white-space: nowrap;
+	}
+
+	.pr-punto {
+		width: 7px;
+		height: 7px;
+		flex-shrink: 0;
+		border-radius: 50%;
+		background: var(--muted);
+	}
+
+	[data-ping].online .pr-punto {
+		background: var(--ok);
+		box-shadow: 0 0 8px var(--ok);
+	}
+
+	[data-ping].online .w-ms {
+		color: var(--ok);
+	}
+
+	.w-siguiente {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.2rem;
+		width: 100%;
+		font: inherit;
+		color: var(--text);
+		text-align: left;
+		cursor: pointer;
+		border: 1.5px dashed rgba(255, 106, 43, 0.55);
+		background: rgba(255, 106, 43, 0.07);
+		transition: background 0.25s, transform 0.25s var(--ease);
+	}
+
+	.w-siguiente:hover {
+		background: rgba(255, 106, 43, 0.14);
+		transform: translateY(-2px);
+	}
+
+	.w-siguiente .w-titulo {
+		color: var(--accent);
+		margin-bottom: 0.15rem;
+	}
+
+	.w-texto {
+		font-size: 0.95rem;
+		font-weight: 600;
+		line-height: 1.3;
+	}
+
+	.w-ir {
+		margin-top: 0.45rem;
+		font-size: 0.8rem;
+		color: var(--accent);
+	}
+
+	/* ---------- Ventanas ---------- */
+	.ventanas {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		z-index: 2;
+	}
+
+	.ventana {
+		position: absolute;
+		display: flex;
+		flex-direction: column;
+		min-width: 300px;
+		min-height: 200px;
+		pointer-events: auto;
+		background: rgba(16, 16, 19, 0.94);
+		backdrop-filter: blur(24px) saturate(1.3);
+		-webkit-backdrop-filter: blur(24px) saturate(1.3);
+		border: 1px solid var(--line-2);
+		border-radius: 14px;
+		box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 0, 0, 0.5);
+		overflow: hidden;
+		outline: none;
+	}
+
+	.ventana[hidden],
+	.ventana.minimizada {
+		display: none;
+	}
+
+	.ventana.activa {
+		border-color: rgba(255, 255, 255, 0.3);
+		box-shadow: 0 34px 90px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 0, 0, 0.5);
+	}
+
+	.ventana.maximizada {
+		left: 0 !important;
+		top: 0 !important;
+		width: 100% !important;
+		height: 100% !important;
+		border-radius: 0;
+	}
+
+	.ventana.abriendo {
+		animation: abrir-ventana 0.34s var(--ease);
+	}
+
+	@keyframes abrir-ventana {
+		from {
+			opacity: 0;
+			transform: translateY(14px) scale(0.95);
+		}
+	}
+
+	.v-barra {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		height: 42px;
+		flex-shrink: 0;
+		padding: 0 0.4rem 0 0.75rem;
+		border-bottom: 1px solid var(--line);
+		background: rgba(255, 255, 255, 0.02);
+		cursor: grab;
+		user-select: none;
+		touch-action: none;
+	}
+
+	.arrastrando .v-barra {
+		cursor: grabbing;
+	}
+
+	.ventana:not(.activa) .v-barra > :not(.v-botones) {
+		opacity: 0.55;
+	}
+
+	.v-icono {
+		display: grid;
+		place-items: center;
+		width: 22px;
+		height: 22px;
+		border-radius: 6px;
+		background: var(--color);
+		color: #fff;
+		flex-shrink: 0;
+	}
+
+	.v-titulo {
+		flex: 1;
+		font-size: 0.84rem;
+		font-weight: 500;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.v-botones {
+		display: flex;
+		gap: 2px;
+	}
+
+	.v-botones button {
+		display: grid;
+		place-items: center;
+		width: 32px;
+		height: 28px;
+		padding: 0;
+		border: none;
+		border-radius: 7px;
+		background: none;
+		color: var(--muted);
+		cursor: pointer;
+	}
+
+	.v-botones button:hover {
+		background: rgba(255, 255, 255, 0.08);
+		color: var(--text);
+	}
+
+	.v-botones button[data-accion='cerrar']:hover {
+		background: #e5484d;
+		color: #fff;
+	}
+
+	.v-botones svg {
+		width: 12px;
+		height: 12px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.4;
+		stroke-linecap: round;
+	}
+
+	.v-cuerpo {
+		flex: 1;
+		min-height: 0;
+		overflow: auto;
+		padding: 1.4rem 1.5rem 1.6rem;
+		overscroll-behavior: contain;
+	}
+
+	.v-cuerpo.sin-margen {
+		display: flex;
+		flex-direction: column;
+		padding: 0;
+		overflow: hidden;
+	}
+
+	.v-cuerpo.sin-margen > * {
+		flex: 1;
+		min-height: 0;
+	}
+
+	.v-tirador {
+		position: absolute;
+		right: 0;
+		bottom: 0;
+		width: 18px;
+		height: 18px;
+		cursor: nwse-resize;
+		touch-action: none;
+		background: linear-gradient(135deg, transparent 55%, rgba(255, 255, 255, 0.18) 55%, rgba(255, 255, 255, 0.18) 62%, transparent 62%, transparent 72%, rgba(255, 255, 255, 0.18) 72%, rgba(255, 255, 255, 0.18) 79%, transparent 79%);
+	}
+
+	.maximizada .v-tirador {
+		display: none;
+	}
+
+	body.arrastrando {
+		user-select: none;
+	}
+
+	body.arrastrando iframe {
+		pointer-events: none;
+	}
+
+	/* ---------- Barra de tareas ---------- */
+	.barra-tareas {
+		position: fixed;
+		left: 8px;
+		right: 8px;
+		bottom: 8px;
+		height: 52px;
+		z-index: 5000;
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0 0.45rem;
+		background: rgba(14, 14, 17, 0.82);
+		backdrop-filter: blur(22px) saturate(1.4);
+		-webkit-backdrop-filter: blur(22px) saturate(1.4);
+		border: 1px solid var(--line-2);
+		border-radius: 14px;
+		box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+	}
+
+	.b-inicio {
+		display: grid;
+		place-items: center;
+		width: 40px;
+		height: 40px;
+		flex-shrink: 0;
+		font: 700 0.95rem var(--font);
+		letter-spacing: -0.04em;
+		color: #0b0b0c;
+		background: linear-gradient(145deg, #ff8a4c, #ff5a1f);
+		border: none;
+		border-radius: 10px;
+		cursor: pointer;
+		transition: transform 0.2s var(--ease), box-shadow 0.2s;
+	}
+
+	.b-inicio i {
+		font-style: normal;
+		color: #fff;
+	}
+
+	.b-inicio:hover,
+	.b-inicio[aria-expanded='true'] {
+		transform: scale(1.06);
+		box-shadow: 0 0 22px rgba(255, 106, 43, 0.55);
+	}
+
+	.b-tareas {
+		flex: 1;
+		display: flex;
+		gap: 4px;
+		min-width: 0;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		overflow-x: auto;
+		scrollbar-width: none;
+	}
+
+	.b-tareas button {
+		position: relative;
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		max-width: 190px;
+		height: 40px;
+		padding: 0 0.7rem;
+		font: inherit;
+		font-size: 0.8rem;
+		color: var(--text-2);
+		background: rgba(255, 255, 255, 0.04);
+		border: 1px solid transparent;
+		border-radius: 9px;
+		cursor: pointer;
+		white-space: nowrap;
+		animation: aparece-tarea 0.3s var(--ease);
+	}
+
+	@keyframes aparece-tarea {
+		from {
+			opacity: 0;
+			transform: translateY(8px);
+		}
+	}
+
+	.b-tareas button > span:last-child {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.b-tareas button:hover {
+		background: rgba(255, 255, 255, 0.09);
+	}
+
+	.b-tareas button.activa {
+		color: var(--text);
+		background: rgba(255, 255, 255, 0.1);
+		border-color: var(--line-2);
+	}
+
+	.b-tareas button::after {
+		content: '';
+		position: absolute;
+		left: 50%;
+		bottom: 3px;
+		width: 14px;
+		height: 2px;
+		margin-left: -7px;
+		border-radius: 2px;
+		background: var(--muted);
+	}
+
+	.b-tareas button.activa::after {
+		width: 22px;
+		margin-left: -11px;
+		background: var(--accent);
+	}
+
+	.b-tareas .v-icono {
+		width: 20px;
+		height: 20px;
+	}
+
+	.b-bandeja {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		flex-shrink: 0;
+	}
+
+	.b-idiomas {
+		display: flex;
+		gap: 2px;
+		font-size: 0.7rem;
+	}
+
+	.b-idiomas a {
+		padding: 0.3rem 0.4rem;
+		border-radius: 6px;
+		color: var(--muted);
+	}
+
+	.b-idiomas a:hover {
+		color: var(--text);
+	}
+
+	.b-idiomas a[aria-current='page'] {
+		color: var(--text);
+		background: rgba(255, 255, 255, 0.08);
+	}
+
+	.b-sonido {
+		display: grid;
+		place-items: center;
+		width: 34px;
+		height: 34px;
+		color: var(--muted);
+		background: none;
+		border: none;
+		border-radius: 8px;
+		cursor: pointer;
+	}
+
+	.b-sonido:hover {
+		color: var(--text);
+		background: rgba(255, 255, 255, 0.06);
+	}
+
+	.b-sonido .i-on,
+	html[data-sonido='on'] .b-sonido .i-off {
+		display: none;
+	}
+
+	html[data-sonido='on'] .b-sonido .i-on {
+		display: block;
+		color: var(--accent);
+	}
+
+	.b-reloj {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-end;
+		padding: 0 0.4rem;
+		font-size: 0.72rem;
+		line-height: 1.3;
+	}
+
+	.b-reloj span:last-child {
+		font-size: 0.64rem;
+		color: var(--muted);
+	}
+
+	/* ---------- Menús ---------- */
+	.menu-inicio,
+	.menu-contextual {
+		position: fixed;
+		z-index: 6000;
+		background: rgba(18, 18, 22, 0.92);
+		backdrop-filter: blur(24px) saturate(1.4);
+		-webkit-backdrop-filter: blur(24px) saturate(1.4);
+		border: 1px solid var(--line-2);
+		box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6);
+	}
+
+	.menu-inicio {
+		left: 8px;
+		bottom: 68px;
+		width: min(360px, calc(100vw - 16px));
+		padding: 1rem;
+		border-radius: 16px;
+		animation: sube-menu 0.25s var(--ease);
+	}
+
+	@keyframes sube-menu {
+		from {
+			opacity: 0;
+			transform: translateY(12px);
+		}
+	}
+
+	.menu-inicio[hidden],
+	.menu-contextual[hidden] {
+		display: none;
+	}
+
+	.mi-perfil {
+		display: flex;
+		align-items: center;
+		gap: 0.8rem;
+		padding-bottom: 0.9rem;
+		border-bottom: 1px solid var(--line);
+	}
+
+	.mi-perfil img {
+		width: 48px;
+		height: 48px;
+		border-radius: 50%;
+		object-fit: cover;
+		object-position: 100% 50%;
+	}
+
+	.mi-nombre {
+		font-weight: 600;
+	}
+
+	.mi-rol {
+		font-size: 0.72rem;
+		color: var(--accent);
+	}
+
+	.mi-etiqueta {
+		margin: 0.9rem 0 0.4rem;
+		font-size: 0.66rem;
+		color: var(--muted);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+	}
+
+	.mi-apps {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 2px;
+	}
+
+	.mi-apps button {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		width: 100%;
+		padding: 0.45rem;
+		font: inherit;
+		font-size: 0.84rem;
+		color: var(--text);
+		text-align: left;
+		background: none;
+		border: none;
+		border-radius: 9px;
+		cursor: pointer;
+	}
+
+	.mi-apps button:hover {
+		background: rgba(255, 255, 255, 0.07);
+	}
+
+	.tile.mini {
+		width: 30px;
+		height: 30px;
+		border-radius: 9px;
+		flex-shrink: 0;
+		box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+	}
+
+	.mi-pie {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 1rem;
+		margin-top: 0.9rem;
+		padding-top: 0.8rem;
+		border-top: 1px solid var(--line);
+		font-size: 0.8rem;
+	}
+
+	.mi-simple {
+		color: var(--text-2);
+	}
+
+	.mi-simple:hover {
+		color: var(--accent);
+	}
+
+	.mi-apagar {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		padding: 0.4rem 0.7rem;
+		font: inherit;
+		color: var(--text-2);
+		background: none;
+		border: 1px solid var(--line-2);
+		border-radius: 999px;
+		cursor: pointer;
+	}
+
+	.mi-apagar:hover {
+		color: #fff;
+		background: #e5484d;
+		border-color: #e5484d;
+	}
+
+	.menu-contextual {
+		min-width: 230px;
+		padding: 0.35rem;
+		border-radius: 12px;
+	}
+
+	.menu-contextual button,
+	.menu-contextual a {
+		display: flex;
+		align-items: center;
+		gap: 0.6rem;
+		width: 100%;
+		padding: 0.5rem 0.65rem;
+		font: inherit;
+		font-size: 0.84rem;
+		color: var(--text);
+		text-align: left;
+		background: none;
+		border: none;
+		border-radius: 8px;
+		cursor: pointer;
+	}
+
+	.menu-contextual button:hover,
+	.menu-contextual a:hover {
+		background: var(--accent);
+		color: #0b0b0c;
+	}
+
+	.menu-contextual kbd {
+		margin-left: auto;
+		font-family: var(--mono);
+		font-size: 0.7rem;
+		opacity: 0.6;
+	}
+
+	.menu-contextual hr {
+		margin: 0.3rem 0.4rem;
+		border: none;
+		border-top: 1px solid var(--line);
+	}
+
+	/* ---------- Arranque y apagado ---------- */
+	.arranque {
+		display: none;
+	}
+
+	html[data-intro] .arranque {
+		position: fixed;
+		inset: 0;
+		z-index: 9000;
+		display: grid;
+		place-items: center;
+		padding: 1.5rem;
+		background: #000;
+		color: var(--text-2);
+		font-size: clamp(0.75rem, 1.6vw, 0.9rem);
+	}
+
+	.arranque.saliendo {
+		animation: apagar-arranque 0.5s var(--ease) forwards;
+	}
+
+	@keyframes apagar-arranque {
+		to {
+			opacity: 0;
+			transform: scale(1.03);
+		}
+	}
+
+	.ar-caja {
+		width: min(620px, 100%);
+	}
+
+	.ar-marca {
+		font-family: var(--font);
+		font-size: clamp(2.5rem, 7vw, 4rem);
+		font-weight: 700;
+		letter-spacing: -0.04em;
+		color: var(--text);
+		margin-bottom: 1.2rem;
+	}
+
+	.ar-marca span {
+		color: var(--accent);
+	}
+
+	.ar-lineas {
+		list-style: none;
+		margin: 0 0 1.2rem;
+		padding: 0;
+		line-height: 1.9;
+	}
+
+	.ar-lineas li {
+		opacity: 0;
+	}
+
+	.ar-lineas li.visible,
+	.ar-iniciando.visible {
+		opacity: 1;
+	}
+
+	.ar-ok {
+		color: var(--ok);
+	}
+
+	.ar-iniciando {
+		opacity: 0;
+		color: var(--text);
+	}
+
+	.ar-puntos::after {
+		content: '…';
+		animation: parpadeo-os 1s steps(2) infinite;
+	}
+
+	@keyframes parpadeo-os {
+		50% {
+			opacity: 0;
+		}
+	}
+
+	.ar-barra {
+		height: 3px;
+		margin-top: 0.8rem;
+		background: #1a1a1f;
+		border-radius: 3px;
+		overflow: hidden;
+	}
+
+	.ar-barra span {
+		display: block;
+		height: 100%;
+		width: 0;
+		background: var(--accent);
+		transition: width 0.3s linear;
+	}
+
+	.ar-saltar {
+		margin-top: 1.5rem;
+		font-size: 0.72rem;
+		color: #55555e;
+	}
+
+	.apagado {
+		position: fixed;
+		inset: 0;
+		z-index: 8500;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.6rem;
+		padding: 2rem;
+		text-align: center;
+		background: #000;
+		animation: aparece-apagado 0.6s var(--ease);
+	}
+
+	.apagado[hidden] {
+		display: none;
+	}
+
+	@keyframes aparece-apagado {
+		from {
+			opacity: 0;
+		}
+	}
+
+	.ap-titulo {
+		font-size: clamp(2rem, 5vw, 3.2rem);
+		font-weight: 700;
+		letter-spacing: -0.04em;
+	}
+
+	.ap-sub {
+		color: var(--muted);
+		margin-bottom: 1.2rem;
+	}
+
+	/* ---------- Pantallas medianas ---------- */
+	@media (max-width: 1100px) {
+		.w-vivo {
+			display: none;
+		}
+	}
+
+	/* ---------- Móvil: pantalla de inicio y apps a pantalla completa ---------- */
+	@media (max-width: 720px) {
+		.escritorio {
+			display: flex;
+			flex-direction: column;
+			gap: 14px;
+			padding: 16px 14px 24px;
+			overflow-y: auto;
+		}
+
+		.fondo {
+			position: fixed;
+		}
+
+		.firma {
+			display: none;
+		}
+
+		.widgets {
+			display: contents;
+		}
+
+		.widget {
+			position: relative;
+		}
+
+		.w-perfil {
+			order: 1;
+		}
+
+		.iconos {
+			order: 2;
+			position: relative;
+			inset: auto;
+			grid-auto-flow: row;
+			grid-template-columns: repeat(4, 1fr);
+			grid-template-rows: none;
+			grid-auto-columns: auto;
+			gap: 6px 2px;
+		}
+
+		.w-vivo {
+			display: block;
+			order: 3;
+		}
+
+		.w-siguiente {
+			order: 4;
+		}
+
+		.icono {
+			cursor: pointer;
+		}
+
+		.ventanas {
+			position: fixed;
+			inset: 0 0 68px 0;
+			z-index: 10;
+		}
+
+		.ventana {
+			left: 0 !important;
+			top: 0 !important;
+			width: 100% !important;
+			height: 100% !important;
+			border-radius: 0;
+			border: none;
+		}
+
+		.v-barra {
+			height: 48px;
+			cursor: default;
+		}
+
+		.v-botones [data-accion='minimizar'],
+		.v-botones [data-accion='maximizar'],
+		.v-tirador {
+			display: none;
+		}
+
+		.b-tareas button {
+			padding: 0 0.5rem;
+		}
+
+		.b-tareas button > span:last-child,
+		.b-reloj span:last-child {
+			display: none;
+		}
+
+		.b-idiomas a:not([aria-current='page']) {
+			display: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.mancha {
+			animation: none;
+		}
+	}
+</style>
+
+<script>
+	const html = document.documentElement;
+	const raiz = document.querySelector<HTMLElement>('.escritorio')!;
+	const tareas = document.querySelector<HTMLElement>('[data-tareas]')!;
+	const menuInicio = document.querySelector<HTMLElement>('.menu-inicio')!;
+	const botonInicio = document.querySelector<HTMLButtonElement>('[data-menu-inicio]')!;
+	const menuContextual = document.querySelector<HTMLElement>('.menu-contextual')!;
+	const movil = matchMedia('(max-width: 720px)');
+	const tactil = matchMedia('(pointer: coarse)');
+	const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	const sonido = (frecuencia: number) => dispatchEvent(new CustomEvent('portfolio:sonido', { detail: frecuencia }));
+	const guardar = (clave: string, valor: string) => { try { localStorage.setItem(clave, valor); } catch {} };
+	const leer = (clave: string) => { try { return localStorage.getItem(clave); } catch { return null; } };
+
+	// ---------------------------------------------------------------
+	//  Gestor de ventanas
+	// ---------------------------------------------------------------
+	interface Estado { x: number; y: number; w: number; h: number; max: boolean; min: boolean }
+	const ventanas = new Map<string, HTMLElement>();
+	document.querySelectorAll<HTMLElement>('.ventana').forEach((v) => ventanas.set(v.dataset.ventana!, v));
+	const estados = new Map<string, Estado>();
+	let capa = 10;
+	let cascada = 0;
+
+	const area = () => ({ w: raiz.clientWidth, h: raiz.clientHeight });
+	// El escritorio no se desplaza nunca (salvo en móvil, donde es una lista)
+	raiz.addEventListener('scroll', () => { if (!movil.matches && raiz.scrollTop) raiz.scrollTop = 0; });
+	const limitar = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
+
+	const aplicar = (id: string) => {
+		const v = ventanas.get(id)!;
+		const e = estados.get(id)!;
+		Object.assign(v.style, { left: `${e.x}px`, top: `${e.y}px`, width: `${e.w}px`, height: `${e.h}px` });
+		v.classList.toggle('maximizada', e.max);
+		v.classList.toggle('minimizada', e.min);
+	};
+
+	const colocar = (id: string): Estado => {
+		const v = ventanas.get(id)!;
+		const a = area();
+		const w = Math.min(Number(v.dataset.ancho), a.w - 24);
+		const h = Math.min(Number(v.dataset.alto), a.h - 24);
+		const paso = id === 'bienvenida' ? 0 : (cascada++ % 5) - 1;
+		const x = limitar((a.w - w) / 2 + paso * 32, 12, a.w - w - 12);
+		const y = limitar((a.h - h) / 2 + paso * 28, 12, a.h - h - 12);
+		return { x, y, w, h, max: false, min: false };
+	};
+
+	const abiertas = () => [...ventanas.entries()].filter(([, v]) => !v.hidden);
+
+	const enfocar = (id: string | null) => {
+		ventanas.forEach((v) => v.classList.remove('activa'));
+		tareas.querySelectorAll('button').forEach((b) => b.classList.toggle('activa', b.dataset.tarea === id));
+		if (!id) return;
+		const v = ventanas.get(id)!;
+		if (capa > 4000) {
+			// Reordena las capas para no pasar por encima de la barra de tareas
+			abiertas()
+				.sort(([, a], [, b]) => Number(a.style.zIndex) - Number(b.style.zIndex))
+				.forEach(([, w], i) => (w.style.zIndex = String(10 + i)));
+			capa = 10 + ventanas.size;
+		}
+		v.style.zIndex = String(++capa);
+		v.classList.add('activa');
+	};
+
+	// La ventana visible más alta
+	const superior = () =>
+		abiertas()
+			.filter(([id]) => !estados.get(id)?.min)
+			.sort(([, a], [, b]) => Number(b.style.zIndex) - Number(a.style.zIndex))[0]?.[0] ?? null;
+
+	const crearTarea = (id: string) => {
+		const v = ventanas.get(id)!;
+		const li = document.createElement('li');
+		const b = document.createElement('button');
+		b.type = 'button';
+		b.dataset.tarea = id;
+		b.title = v.dataset.titulo ?? '';
+		const icono = v.querySelector('.v-icono')!.cloneNode(true);
+		const texto = document.createElement('span');
+		texto.textContent = v.dataset.titulo ?? '';
+		b.append(icono, texto);
+		li.append(b);
+		tareas.append(li);
+	};
+
+	const abrir = (id: string) => {
+		const v = ventanas.get(id);
+		if (!v) return;
+		cerrarMenus();
+		let e = estados.get(id);
+		if (!e) estados.set(id, (e = colocar(id)));
+		const nueva = v.hidden;
+		e.min = false;
+		if (nueva) {
+			v.hidden = false;
+			crearTarea(id);
+			if (!calma) {
+				v.classList.add('abriendo');
+				v.addEventListener('animationend', () => v.classList.remove('abriendo'), { once: true });
+			}
+		}
+		aplicar(id);
+		enfocar(id);
+		v.focus({ preventScroll: true });
+		if (nueva) {
+			sonido(660);
+			dispatchEvent(new CustomEvent('os:abierta', { detail: id }));
+		}
+		history.replaceState(null, '', `#${id}`);
+	};
+
+	const despuesDeQuitar = () => {
+		const arriba = superior();
+		enfocar(arriba);
+		history.replaceState(null, '', arriba ? `#${arriba}` : location.pathname);
+	};
+
+	const cerrar = (id: string) => {
+		const v = ventanas.get(id)!;
+		v.hidden = true;
+		const e = estados.get(id);
+		if (e) e.min = false;
+		v.classList.remove('minimizada', 'activa');
+		tareas.querySelector(`[data-tarea="${id}"]`)?.parentElement?.remove();
+		sonido(420);
+		despuesDeQuitar();
+	};
+
+	const minimizar = (id: string) => {
+		estados.get(id)!.min = true;
+		aplicar(id);
+		despuesDeQuitar();
+	};
+
+	const maximizar = (id: string) => {
+		const e = estados.get(id)!;
+		e.max = !e.max;
+		aplicar(id);
+	};
+
+	// Botones de cada ventana, foco al pulsar y arrastrar / redimensionar
+	ventanas.forEach((v, id) => {
+		v.addEventListener('pointerdown', () => { if (!v.classList.contains('activa')) enfocar(id); }, true);
+		v.querySelectorAll<HTMLButtonElement>('[data-accion]').forEach((b) =>
+			b.addEventListener('click', () => {
+				const accion = b.dataset.accion;
+				if (accion === 'cerrar') cerrar(id);
+				else if (accion === 'minimizar') minimizar(id);
+				else maximizar(id);
+			}),
+		);
+
+		const barra = v.querySelector<HTMLElement>('[data-arrastrar]')!;
+		barra.addEventListener('dblclick', (ev) => {
+			if (!(ev.target as Element).closest('button') && !movil.matches) maximizar(id);
+		});
+
+		const arrastre = (elemento: HTMLElement, alMover: (dx: number, dy: number, inicio: Estado, ev: PointerEvent) => void) => {
+			elemento.addEventListener('pointerdown', (ev) => {
+				if (ev.button !== 0 || movil.matches || (ev.target as Element).closest('button')) return;
+				ev.preventDefault();
+				const inicio = { ...estados.get(id)! };
+				const px = ev.clientX;
+				const py = ev.clientY;
+				elemento.setPointerCapture(ev.pointerId);
+				document.body.classList.add('arrastrando');
+				const mover = (m: PointerEvent) => alMover(m.clientX - px, m.clientY - py, inicio, m);
+				const soltar = () => {
+					document.body.classList.remove('arrastrando');
+					elemento.removeEventListener('pointermove', mover);
+					elemento.removeEventListener('pointerup', soltar);
+					elemento.removeEventListener('pointercancel', soltar);
+				};
+				elemento.addEventListener('pointermove', mover);
+				elemento.addEventListener('pointerup', soltar);
+				elemento.addEventListener('pointercancel', soltar);
+			});
+		};
+
+		arrastre(barra, (dx, dy, inicio, ev) => {
+			const e = estados.get(id)!;
+			const a = area();
+			if (e.max) {
+				if (Math.abs(dx) + Math.abs(dy) < 6) return;
+				// Al arrastrar una ventana maximizada, vuelve a su tamaño bajo el ratón
+				e.max = false;
+				inicio.x = ev.clientX - e.w / 2;
+				inicio.y = 0;
+				inicio.max = false;
+			}
+			e.x = limitar(inicio.x + dx, 100 - e.w, a.w - 100);
+			e.y = limitar(inicio.y + dy, 0, a.h - 42);
+			aplicar(id);
+		});
+
+		arrastre(v.querySelector<HTMLElement>('[data-redimensionar]')!, (dx, dy, inicio) => {
+			const e = estados.get(id)!;
+			const a = area();
+			e.w = limitar(inicio.w + dx, 320, a.w - e.x);
+			e.h = limitar(inicio.h + dy, 220, a.h - e.y);
+			aplicar(id);
+		});
+	});
+
+	// Barra de tareas: minimiza la ventana activa o trae al frente las demás
+	tareas.addEventListener('click', (ev) => {
+		const b = (ev.target as Element).closest<HTMLButtonElement>('[data-tarea]');
+		if (!b) return;
+		const id = b.dataset.tarea!;
+		const e = estados.get(id)!;
+		if (b.classList.contains('activa') && !e.min && !movil.matches) minimizar(id);
+		else abrir(id);
+	});
+
+	// Cualquier elemento con data-abrir abre su ventana
+	document.addEventListener('click', (ev) => {
+		const b = (ev.target as Element).closest<HTMLElement>('[data-abrir]');
+		if (b) abrir(b.dataset.abrir!);
+	});
+	addEventListener('os:abrir', ((ev: CustomEvent<string>) => abrir(ev.detail)) as EventListener);
+
+	// ---------------------------------------------------------------
+	//  Iconos del escritorio: un clic selecciona, doble clic abre
+	//  (en pantallas táctiles basta con tocar)
+	// ---------------------------------------------------------------
+	const iconos = [...document.querySelectorAll<HTMLButtonElement>('[data-icono]')];
+	const seleccionar = (icono: HTMLElement | null) => iconos.forEach((i) => i.classList.toggle('seleccionado', i === icono));
+	iconos.forEach((icono) => {
+		const id = icono.dataset.icono!;
+		icono.addEventListener('click', () => {
+			seleccionar(icono);
+			if (tactil.matches || movil.matches) abrir(id);
+		});
+		icono.addEventListener('dblclick', () => abrir(id));
+		icono.addEventListener('keydown', (ev) => {
+			if (ev.key === 'Enter') {
+				ev.preventDefault();
+				abrir(id);
+			}
+		});
+	});
+
+	// ---------------------------------------------------------------
+	//  Menú de inicio, menú contextual y fondos
+	// ---------------------------------------------------------------
+	function cerrarMenus() {
+		menuInicio.hidden = true;
+		botonInicio.setAttribute('aria-expanded', 'false');
+		menuContextual.hidden = true;
+	}
+
+	botonInicio.addEventListener('click', (ev) => {
+		ev.stopPropagation();
+		const abrirlo = menuInicio.hidden;
+		cerrarMenus();
+		menuInicio.hidden = !abrirlo;
+		botonInicio.setAttribute('aria-expanded', String(abrirlo));
+		if (abrirlo) menuInicio.querySelector<HTMLElement>('button')?.focus();
+	});
+
+	document.addEventListener('pointerdown', (ev) => {
+		const t = ev.target as Element;
+		if (!t.closest('.menu-inicio, [data-menu-inicio], .menu-contextual')) cerrarMenus();
+		if (!t.closest('[data-icono]')) seleccionar(null);
+	});
+
+	raiz.addEventListener('contextmenu', (ev) => {
+		if ((ev.target as Element).closest('.ventana, .widget')) return;
+		ev.preventDefault();
+		cerrarMenus();
+		menuContextual.hidden = false;
+		const { offsetWidth: w, offsetHeight: h } = menuContextual;
+		menuContextual.style.left = `${Math.min(ev.clientX, innerWidth - w - 8)}px`;
+		menuContextual.style.top = `${Math.min(ev.clientY, innerHeight - h - 70)}px`;
+	});
+
+	const fondos = (raiz.dataset.fondos ?? '').split(',');
+	const ponerFondo = (f: string) => {
+		raiz.dataset.fondo = f;
+		guardar('fondo', f);
+	};
+	ponerFondo(fondos.includes(leer('fondo') ?? '') ? leer('fondo')! : fondos[0]);
+	document.querySelector('[data-cambiar-fondo]')?.addEventListener('click', () => {
+		ponerFondo(fondos[(fondos.indexOf(raiz.dataset.fondo ?? '') + 1) % fondos.length]);
+		cerrarMenus();
+	});
+
+	// Teclado: "/" abre la terminal y Escape cierra menús
+	addEventListener('keydown', (ev) => {
+		if (ev.key === 'Escape') cerrarMenus();
+		const escribiendo = (ev.target as Element).closest('input, textarea, select, [contenteditable]');
+		if (ev.key === '/' && !escribiendo && !ev.metaKey && !ev.ctrlKey && !html.dataset.intro) {
+			ev.preventDefault();
+			abrir('terminal');
+		}
+	});
+
+	// ---------------------------------------------------------------
+	//  Pestañas de los proyectos (la web en vivo se carga al abrirla)
+	// ---------------------------------------------------------------
+	document.querySelectorAll<HTMLElement>('[data-proyecto]').forEach((p) => {
+		p.querySelectorAll<HTMLButtonElement>('[data-pestana]').forEach((b) =>
+			b.addEventListener('click', () => {
+				const nombre = b.dataset.pestana;
+				p.querySelectorAll('[data-pestana]').forEach((o) => o.setAttribute('aria-selected', String(o === b)));
+				p.querySelectorAll<HTMLElement>('[data-panel]').forEach((panel) => (panel.hidden = panel.dataset.panel !== nombre));
+				const iframe = p.querySelector<HTMLIFrameElement>('iframe');
+				if (nombre === 'vivo' && iframe && !iframe.src) iframe.src = iframe.dataset.src ?? '';
+			}),
+		);
+	});
+
+	// ---------------------------------------------------------------
+	//  Proyectos en vivo: mide cuánto tarda en responder cada web
+	// ---------------------------------------------------------------
+	const urls = new Set([...document.querySelectorAll<HTMLElement>('[data-ping]')].map((e) => e.dataset.ping).filter(Boolean) as string[]);
+	urls.forEach(async (url) => {
+		const elementos = document.querySelectorAll<HTMLElement>(`[data-ping="${url}"]`);
+		const inicio = performance.now();
+		try {
+			await fetch(url, { mode: 'no-cors', cache: 'no-store' });
+			const ms = Math.round(performance.now() - inicio);
+			elementos.forEach((e) => {
+				e.classList.add('online');
+				e.querySelector('[data-ping-texto]')!.textContent = `online · ${ms} ms`;
+			});
+		} catch {
+			elementos.forEach((e) => {
+				if (e.dataset.fallo) e.querySelector('[data-ping-texto]')!.textContent = e.dataset.fallo;
+			});
+		}
+	});
+
+	// ---------------------------------------------------------------
+	//  Reloj, sonido
+	// ---------------------------------------------------------------
+	const lang = html.lang;
+	const hora = document.querySelector('[data-hora]')!;
+	const fecha = document.querySelector('[data-fecha]')!;
+	const local = document.querySelector('[data-reloj-local]');
+	const tic = () => {
+		const ahora = new Date();
+		hora.textContent = ahora.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
+		fecha.textContent = ahora.toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' });
+		if (local) local.textContent = ahora.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
+	};
+	tic();
+	setInterval(tic, 15000);
+
+	const botonSonido = document.querySelector<HTMLButtonElement>('[data-sonido]')!;
+	const pintarSonido = () => {
+		const on = html.dataset.sonido === 'on';
+		botonSonido.setAttribute('aria-pressed', String(on));
+		botonSonido.setAttribute('aria-label', (on ? botonSonido.dataset.on : botonSonido.dataset.off) ?? '');
+		botonSonido.title = botonSonido.getAttribute('aria-label') ?? '';
+	};
+	botonSonido.addEventListener('click', () => {
+		const on = html.dataset.sonido !== 'on';
+		if (on) html.dataset.sonido = 'on';
+		else delete html.dataset.sonido;
+		guardar('sonido', on ? 'on' : 'off');
+		pintarSonido();
+		if (on) sonido(740);
+	});
+	pintarSonido();
+
+	document.querySelectorAll<HTMLAnchorElement>('[data-idioma]').forEach((a) => a.addEventListener('click', () => guardar('idioma', a.dataset.idioma ?? '')));
+
+	// ---------------------------------------------------------------
+	//  Arranque, apagado y primera ventana
+	// ---------------------------------------------------------------
+	const arranque = document.querySelector<HTMLElement>('.arranque')!;
+
+	const arrancar = (forzar = false) =>
+		new Promise<void>((listo) => {
+			if (forzar && !calma) html.dataset.intro = '1';
+			if (!html.dataset.intro) return listo();
+			const lineas = [...arranque.querySelectorAll<HTMLElement>('.ar-lineas li, .ar-iniciando')];
+			const barra = arranque.querySelector<HTMLElement>('.ar-barra span')!;
+			lineas.forEach((l) => l.classList.remove('visible'));
+			barra.style.width = '0';
+			const relojes: number[] = [];
+			let terminado = false;
+			const terminar = () => {
+				if (terminado) return;
+				terminado = true;
+				relojes.forEach(clearTimeout);
+				removeEventListener('keydown', terminar);
+				removeEventListener('pointerdown', terminar);
+				guardar('arranque-visto', '1');
+				arranque.classList.add('saliendo');
+				setTimeout(() => {
+					delete html.dataset.intro;
+					arranque.classList.remove('saliendo');
+					listo();
+				}, 450);
+			};
+			lineas.forEach((l, i) =>
+				relojes.push(window.setTimeout(() => {
+					l.classList.add('visible');
+					barra.style.width = `${((i + 1) / lineas.length) * 100}%`;
+					sonido(300 + i * 60);
+				}, 250 + i * 300)),
+			);
+			relojes.push(window.setTimeout(terminar, 250 + lineas.length * 300 + 500));
+			addEventListener('keydown', terminar);
+			addEventListener('pointerdown', terminar);
+		});
+
+	const primeraVentana = () => {
+		const pedida = decodeURIComponent(location.hash.slice(1));
+		abrir(ventanas.has(pedida) ? pedida : 'bienvenida');
+	};
+
+	const pantallaApagado = document.querySelector<HTMLElement>('.apagado')!;
+	document.querySelector('[data-apagar]')?.addEventListener('click', () => {
+		cerrarMenus();
+		abiertas().forEach(([id]) => cerrar(id));
+		pantallaApagado.hidden = false;
+		pantallaApagado.querySelector<HTMLElement>('button')?.focus();
+	});
+	document.querySelector('[data-encender]')?.addEventListener('click', async () => {
+		pantallaApagado.hidden = true;
+		await arrancar(true);
+		abrir('bienvenida');
+	});
+
+	arrancar().then(primeraVentana);
+</script>

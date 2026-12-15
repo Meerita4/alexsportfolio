@@ -4,11 +4,18 @@ import { getIdioma, idiomas, rutaIdioma, textos, idiomaPorDefecto, type Idioma }
 export interface Props {
 	title?: string;
 	description?: string;
+	/** Arranque animado del escritorio la primera vez que se visita. */
+	intro?: boolean;
+	/** Cursor propio (anillo). En el escritorio se usa el cursor normal. */
+	cursor?: boolean;
+	/** Ruta de esta página en cada idioma (para canonical y hreflang). */
+	ruta?: (l: Idioma) => string;
+	clase?: string;
 }
 
 const idioma = getIdioma(Astro.currentLocale);
 const t = textos[idioma];
-const { title = t.meta.titulo, description = t.meta.descripcion } = Astro.props;
+const { title = t.meta.titulo, description = t.meta.descripcion, intro = false, cursor = true, ruta = (l: Idioma) => rutaIdioma(l), clase } = Astro.props;
 const lista = Object.keys(idiomas) as Idioma[];
 // Con `site` configurado en astro.config.mjs se generan URLs absolutas (mejor para Google)
 const url = (ruta: string) => (Astro.site ? new URL(ruta, Astro.site).href : ruta);
@@ -35,9 +42,9 @@ const locales = { es: 'es_ES', en: 'en_GB', de: 'de_DE' } as const;
 		{lista.filter((l) => l !== idioma).map((l) => <meta property="og:locale:alternate" content={locales[l]} />)}
 
 		<!-- Versiones en otros idiomas -->
-		<link rel="canonical" href={url(rutaIdioma(idioma))} />
-		{lista.map((l) => <link rel="alternate" hreflang={l} href={url(rutaIdioma(l))} />)}
-		<link rel="alternate" hreflang="x-default" href={url(rutaIdioma(idiomaPorDefecto))} />
+		<link rel="canonical" href={url(ruta(idioma))} />
+		{lista.map((l) => <link rel="alternate" hreflang={l} href={url(ruta(l))} />)}
+		<link rel="alternate" hreflang="x-default" href={url(ruta(idiomaPorDefecto))} />
 
 		<!-- Twitter -->
 		<meta property="twitter:card" content="summary_large_image" />
@@ -45,18 +52,20 @@ const locales = { es: 'es_ES', en: 'en_GB', de: 'de_DE' } as const;
 		<meta property="twitter:description" content={description} />
 
 		<!--
-			Intro "la web se construye sola": solo la primera visita, solo con JavaScript
+			Arranque del escritorio: solo la primera visita, solo con JavaScript
 			y nunca si el sistema pide menos movimiento. Se decide antes de pintar.
 		-->
-		<script is:inline>
-			(function () {
-				try {
-					var vista = localStorage.getItem('intro-vista');
-					var calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
-					if (!vista && !calma) document.documentElement.dataset.intro = '1';
-				} catch (e) {}
-			})();
-		</script>
+		{intro && (
+			<script is:inline>
+				(function () {
+					try {
+						var visto = localStorage.getItem('arranque-visto');
+						var calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
+						if (!visto && !calma) document.documentElement.dataset.intro = '1';
+					} catch (e) {}
+				})();
+			</script>
+		)}
 
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -64,10 +73,10 @@ const locales = { es: 'es_ES', en: 'en_GB', de: 'de_DE' } as const;
 
 		<title>{title}</title>
 	</head>
-	<body>
+	<body class={clase}>
 		<a href="#contenido" class="skip-link">{t.meta.saltar}</a>
 		<slot />
-		<div class="cursor" aria-hidden="true"></div>
+		{cursor && <div class="cursor" aria-hidden="true"></div>}
 		<script>
 			const html = document.documentElement;
 			const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -202,6 +211,11 @@ const locales = { es: 'es_ES', en: 'en_GB', de: 'de_DE' } as const;
 	img {
 		max-width: 100%;
 		display: block;
+	}
+
+	/* Lo oculto siempre se oculta, aunque su clase le dé otro display */
+	[hidden] {
+		display: none !important;
 	}
 
 	a {

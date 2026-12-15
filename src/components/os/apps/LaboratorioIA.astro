@@ -1,0 +1,289 @@
+---
+// Laboratorio IA: la sesión real de Nicolenails contada como una conversación
+// que se reproduce al abrir la ventana.
+import { textosOS } from '../../../i18n/os';
+import { getIdioma, textos } from '../../../i18n/ui';
+
+const idioma = getIdioma(Astro.currentLocale);
+const t = textosOS[idioma].ia;
+const ct = textos[idioma].comoTrabajo;
+const iaLista = textos[idioma].sobreMi.iaLista;
+const tipos = ['yo', 'ia', 'yo', 'prod'];
+---
+
+<div class="lab">
+	<div class="l-cabecera">
+		<p class="l-lema">{t.lema}</p>
+		<p class="l-intro">{ct.intro}</p>
+	</div>
+
+	<div class="l-sesion">
+		<div class="l-sesion-barra mono">
+			<span>✦ {t.sesion}</span>
+			<button type="button" data-repetir>↻ {t.repetir}</button>
+		</div>
+		<ol class="l-chat" data-chat data-escribiendo={`${t.roles[1]} ${t.escribiendo}`}>
+			{ct.pasos.map((p, i) => (
+				<li class:list={['l-msg', tipos[i]]}>
+					<span class="l-quien mono">{t.roles[i]}</span>
+					<div class="l-burbuja">
+						<p class="l-paso mono">{p.etiqueta}</p>
+						<p class="l-titulo">{p.titulo}</p>
+						<p class="l-detalle mono">{p.detalle}</p>
+					</div>
+				</li>
+			))}
+		</ol>
+	</div>
+
+	<div class="l-extra">
+		{ct.extra.map((e) => (
+			<div class="l-tarjeta">
+				<p class="l-titulo">{e.titulo}</p>
+				<p>{e.texto}</p>
+			</div>
+		))}
+	</div>
+
+	<div>
+		<p class="mono l-etiqueta">{t.uso}</p>
+		<ul class="l-chips">{iaLista.map((s) => <li>{s}</li>)}</ul>
+	</div>
+</div>
+
+<style>
+	.lab {
+		display: flex;
+		flex-direction: column;
+		gap: 1.4rem;
+	}
+
+	.l-lema {
+		font-size: clamp(1.5rem, 3vw, 2rem);
+		font-weight: 700;
+		letter-spacing: -0.03em;
+		line-height: 1.1;
+		background: linear-gradient(90deg, var(--text) 30%, var(--accent));
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+	}
+
+	.l-intro {
+		margin-top: 0.5rem;
+		color: var(--text-2);
+		font-size: 0.95rem;
+	}
+
+	.l-sesion {
+		border: 1px solid var(--line);
+		border-radius: 12px;
+		background: rgba(0, 0, 0, 0.3);
+		overflow: hidden;
+	}
+
+	.l-sesion-barra {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 1rem;
+		padding: 0.55rem 0.9rem;
+		font-size: 0.72rem;
+		color: var(--muted);
+		border-bottom: 1px solid var(--line);
+	}
+
+	.l-sesion-barra button {
+		font: inherit;
+		color: var(--text-2);
+		background: none;
+		border: 1px solid var(--line-2);
+		border-radius: 999px;
+		padding: 0.15rem 0.65rem;
+		cursor: pointer;
+	}
+
+	.l-sesion-barra button:hover {
+		border-color: var(--accent);
+		color: var(--text);
+	}
+
+	.l-chat {
+		list-style: none;
+		margin: 0;
+		padding: 1rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.8rem;
+		min-height: 18rem;
+	}
+
+	.l-msg {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		max-width: 78%;
+		transition: opacity 0.4s var(--ease), transform 0.4s var(--ease);
+	}
+
+	.l-msg:global(.oculto) {
+		display: none;
+	}
+
+	.l-msg:global(.entrando) {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+
+	.l-msg.ia,
+	.l-msg.prod {
+		align-self: flex-end;
+		align-items: flex-end;
+	}
+
+	.l-quien {
+		font-size: 0.68rem;
+		color: var(--muted);
+	}
+
+	.l-burbuja {
+		padding: 0.7rem 0.9rem;
+		border-radius: 14px;
+		background: var(--surface-2);
+		border: 1px solid var(--line);
+	}
+
+	.yo .l-burbuja {
+		border-top-left-radius: 4px;
+	}
+
+	.ia .l-burbuja {
+		border-top-right-radius: 4px;
+		background: linear-gradient(135deg, rgba(255, 106, 43, 0.22), rgba(255, 106, 43, 0.06));
+		border-color: rgba(255, 106, 43, 0.4);
+	}
+
+	.prod .l-burbuja {
+		border-top-right-radius: 4px;
+		background: rgba(61, 220, 132, 0.1);
+		border-color: rgba(61, 220, 132, 0.4);
+	}
+
+	.l-paso {
+		font-size: 0.66rem;
+		color: var(--muted);
+	}
+
+	.l-titulo {
+		font-weight: 600;
+	}
+
+	.l-detalle {
+		margin-top: 0.25rem;
+		font-size: 0.78rem;
+		color: var(--text-2);
+		white-space: pre-wrap;
+	}
+
+	.l-chat :global(.l-escribiendo) {
+		align-self: flex-end;
+		font-family: var(--mono);
+		font-size: 0.72rem;
+		color: var(--accent);
+	}
+
+	.l-extra {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.8rem;
+	}
+
+	.l-tarjeta {
+		padding: 0.9rem 1rem;
+		border: 1px solid var(--line);
+		border-radius: 12px;
+		font-size: 0.88rem;
+		color: var(--text-2);
+	}
+
+	.l-tarjeta .l-titulo {
+		color: var(--text);
+		margin-bottom: 0.3rem;
+	}
+
+	.l-etiqueta {
+		font-size: 0.7rem;
+		color: var(--muted);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		margin-bottom: 0.5rem;
+	}
+
+	.l-chips {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem;
+	}
+
+	.l-chips li {
+		font-family: var(--mono);
+		font-size: 0.75rem;
+		padding: 0.25rem 0.6rem;
+		border: 1px solid rgba(255, 106, 43, 0.5);
+		border-radius: 999px;
+		color: #ffb08c;
+	}
+
+	@media (max-width: 620px) {
+		.l-extra {
+			grid-template-columns: 1fr;
+		}
+
+		.l-msg {
+			max-width: 92%;
+		}
+	}
+</style>
+
+<script>
+	// Reproduce la conversación cada vez que se abre la ventana (o con "Repetir").
+	const chat = document.querySelector<HTMLElement>('[data-chat]');
+	if (chat) {
+		const mensajes = [...chat.querySelectorAll<HTMLElement>('.l-msg')];
+		const calma = matchMedia('(prefers-reduced-motion: reduce)').matches;
+		let turno = 0;
+
+		const reproducir = async () => {
+			const mio = ++turno;
+			chat.querySelector('.l-escribiendo')?.remove();
+			if (calma) return mensajes.forEach((m) => m.classList.remove('oculto', 'entrando'));
+			mensajes.forEach((m) => m.classList.add('oculto'));
+			const espera = (ms: number) => new Promise((r) => setTimeout(r, ms));
+			for (const m of mensajes) {
+				if (m.classList.contains('ia')) {
+					const puntos = document.createElement('li');
+					puntos.className = 'l-escribiendo';
+					puntos.textContent = chat.dataset.escribiendo ?? '…';
+					chat.append(puntos);
+					await espera(900);
+					puntos.remove();
+				} else {
+					await espera(450);
+				}
+				if (mio !== turno) return;
+				m.classList.remove('oculto');
+				m.classList.add('entrando');
+				requestAnimationFrame(() => requestAnimationFrame(() => m.classList.remove('entrando')));
+				dispatchEvent(new CustomEvent('portfolio:sonido', { detail: m.classList.contains('prod') ? 880 : 600 }));
+			}
+		};
+
+		document.querySelector('[data-repetir]')?.addEventListener('click', reproducir);
+		addEventListener('os:abierta', ((e: CustomEvent<string>) => {
+			if (e.detail === 'ia') reproducir();
+		}) as EventListener);
+	}
+</script>

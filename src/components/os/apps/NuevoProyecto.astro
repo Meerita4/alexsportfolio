@@ -1,0 +1,357 @@
+---
+// "Trabajemos juntos": asistente de tres pasos para pedir un proyecto.
+// Se envía con Formspree, al mismo correo que el formulario de contacto.
+import { textosOS } from '../../../i18n/os';
+import { getIdioma } from '../../../i18n/ui';
+import { contacto } from '../../../i18n/datos';
+
+const t = textosOS[getIdioma(Astro.currentLocale)].nuevo;
+---
+
+<form class="asistente" action={contacto.formspree} method="POST" data-asistente data-enviando={t.enviando} data-error={t.error} data-falta={t.falta} novalidate>
+	<div class="a-cabecera">
+		<h3>{t.titulo}</h3>
+		<p>{t.intro}</p>
+		<div class="a-progreso" aria-hidden="true"><span data-barra></span></div>
+		<p class="a-contador mono" aria-live="polite">{t.paso} <span data-numero>1</span> {t.de} 3</p>
+	</div>
+
+	<input type="hidden" name="_subject" value={t.asunto} />
+	<input type="text" name="_gotcha" class="a-trampa" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+	<fieldset data-paso="1">
+		<legend>{t.p1}</legend>
+		<div class="a-opciones">
+			{t.tipos.map((tipo, i) => (
+				<label class="a-opcion">
+					<input type="radio" name="tipo" value={tipo} required={i === 0} />
+					<span>{tipo}</span>
+				</label>
+			))}
+		</div>
+	</fieldset>
+
+	<fieldset data-paso="2" hidden>
+		<legend>{t.p2}</legend>
+		<label class="a-campo">
+			<span class="sr-only">{t.p2}</span>
+			<textarea name="idea" rows="4" required placeholder={t.ideaAyuda}></textarea>
+		</label>
+		<p class="a-sub">{t.plazo}</p>
+		<div class="a-opciones">
+			{t.plazos.map((plazo, i) => (
+				<label class="a-opcion">
+					<input type="radio" name="plazo" value={plazo} checked={i === 1} />
+					<span>{plazo}</span>
+				</label>
+			))}
+		</div>
+	</fieldset>
+
+	<fieldset data-paso="3" hidden>
+		<legend>{t.p3}</legend>
+		<div class="a-fila">
+			<label class="a-campo"><span>{t.nombre}</span><input name="name" autocomplete="name" required /></label>
+			<label class="a-campo"><span>{t.email}</span><input name="email" type="email" autocomplete="email" required /></label>
+		</div>
+		<label class="a-campo"><span>{t.empresa}</span><input name="empresa" autocomplete="organization" /></label>
+	</fieldset>
+
+	<div class="a-hecho" data-hecho hidden>
+		<p class="a-ticket mono">{t.solicitud} <span data-ticket></span></p>
+		<p class="a-ok">✓ {t.ok}</p>
+	</div>
+
+	<p class="a-estado" data-estado role="status"></p>
+
+	<div class="a-acciones" data-acciones>
+		<button type="button" class="boton" data-atras hidden>← {t.atras}</button>
+		<button type="button" class="boton boton-claro" data-siguiente>{t.siguiente} →</button>
+		<button type="submit" class="boton boton-claro" data-enviar hidden>{t.enviar} ✦</button>
+	</div>
+
+	<p class="a-equipo">{t.equipo} <button type="button" data-abrir="contacto">{t.equipoBoton} →</button></p>
+</form>
+
+<style>
+	.asistente {
+		display: flex;
+		flex-direction: column;
+		gap: 1.1rem;
+	}
+
+	h3 {
+		font-size: 1.6rem;
+		letter-spacing: -0.03em;
+		line-height: 1.1;
+	}
+
+	.a-cabecera > p:not(.a-contador) {
+		margin-top: 0.4rem;
+		color: var(--text-2);
+		font-size: 0.95rem;
+	}
+
+	.a-progreso {
+		height: 4px;
+		margin-top: 1.1rem;
+		border-radius: 99px;
+		background: var(--line);
+		overflow: hidden;
+	}
+
+	.a-progreso span {
+		display: block;
+		height: 100%;
+		width: 33.3%;
+		background: var(--accent);
+		transition: width 0.5s var(--ease);
+	}
+
+	.a-contador {
+		margin-top: 0.45rem;
+		font-size: 0.72rem;
+		color: var(--muted);
+	}
+
+	fieldset {
+		border: none;
+		margin: 0;
+		padding: 0;
+		min-width: 0;
+		animation: aparecer 0.4s var(--ease);
+	}
+
+	@keyframes aparecer {
+		from {
+			opacity: 0;
+			transform: translateX(14px);
+		}
+	}
+
+	legend {
+		padding: 0;
+		margin-bottom: 0.8rem;
+		font-weight: 600;
+		font-size: 1.05rem;
+	}
+
+	.a-sub {
+		margin: 1rem 0 0.6rem;
+		font-weight: 600;
+		font-size: 0.95rem;
+	}
+
+	.a-opciones {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.a-opcion input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.a-opcion span {
+		display: inline-block;
+		padding: 0.6rem 1rem;
+		border: 1px solid var(--line-2);
+		border-radius: 999px;
+		font-size: 0.9rem;
+		cursor: pointer;
+		transition: background 0.2s, border-color 0.2s, color 0.2s;
+	}
+
+	.a-opcion span:hover {
+		border-color: var(--text);
+	}
+
+	.a-opcion input:checked + span {
+		background: var(--accent);
+		border-color: var(--accent);
+		color: #0b0b0c;
+		font-weight: 600;
+	}
+
+	.a-opcion input:focus-visible + span {
+		outline: 2px solid var(--accent);
+		outline-offset: 3px;
+	}
+
+	.a-fila {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 0.75rem;
+	}
+
+	.a-campo {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		margin-bottom: 0.75rem;
+		font-size: 0.82rem;
+		color: var(--muted);
+	}
+
+	.a-campo input,
+	.a-campo textarea {
+		width: 100%;
+		padding: 0.75rem 0.9rem;
+		font: inherit;
+		font-size: 0.95rem;
+		color: var(--text);
+		background: rgba(0, 0, 0, 0.3);
+		border: 1px solid var(--line-2);
+		border-radius: 10px;
+		resize: vertical;
+	}
+
+	.a-campo input:focus,
+	.a-campo textarea:focus {
+		outline: none;
+		border-color: var(--accent);
+	}
+
+	.a-trampa {
+		position: absolute;
+		left: -9999px;
+	}
+
+	.a-acciones {
+		display: flex;
+		justify-content: flex-end;
+		gap: 0.5rem;
+	}
+
+	.a-acciones .boton {
+		padding: 0.75rem 1.3rem;
+		font-size: 0.9rem;
+	}
+
+	.a-estado:empty {
+		display: none;
+	}
+
+	.a-estado {
+		font-size: 0.85rem;
+		color: #ff8a65;
+	}
+
+	.a-hecho {
+		padding: 1.25rem;
+		border: 1px solid rgba(61, 220, 132, 0.4);
+		border-radius: 12px;
+		background: rgba(61, 220, 132, 0.08);
+		animation: aparecer 0.4s var(--ease);
+	}
+
+	.a-ticket {
+		font-size: 0.78rem;
+		color: var(--muted);
+	}
+
+	.a-ticket span {
+		color: var(--text);
+	}
+
+	.a-ok {
+		margin-top: 0.3rem;
+		font-weight: 600;
+		color: var(--ok);
+	}
+
+	.a-equipo {
+		padding-top: 1rem;
+		border-top: 1px solid var(--line);
+		font-size: 0.85rem;
+		color: var(--muted);
+	}
+
+	.a-equipo button {
+		font: inherit;
+		color: var(--text);
+		background: none;
+		border: none;
+		padding: 0;
+		cursor: pointer;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.a-equipo button:hover {
+		color: var(--accent);
+	}
+
+	@media (max-width: 560px) {
+		.a-fila {
+			grid-template-columns: 1fr;
+			gap: 0;
+		}
+	}
+</style>
+
+<script>
+	const form = document.querySelector<HTMLFormElement>('[data-asistente]');
+	if (form) {
+		const pasos = [...form.querySelectorAll<HTMLFieldSetElement>('[data-paso]')];
+		const atras = form.querySelector<HTMLButtonElement>('[data-atras]')!;
+		const siguiente = form.querySelector<HTMLButtonElement>('[data-siguiente]')!;
+		const enviar = form.querySelector<HTMLButtonElement>('[data-enviar]')!;
+		const estado = form.querySelector<HTMLElement>('[data-estado]')!;
+		let actual = 0;
+
+		const mostrar = (i: number) => {
+			actual = i;
+			pasos.forEach((p, j) => (p.hidden = j !== i));
+			atras.hidden = i === 0;
+			siguiente.hidden = i === pasos.length - 1;
+			enviar.hidden = i !== pasos.length - 1;
+			form.querySelector<HTMLElement>('[data-barra]')!.style.width = `${((i + 1) / pasos.length) * 100}%`;
+			form.querySelector('[data-numero]')!.textContent = String(i + 1);
+			estado.textContent = '';
+			pasos[i].querySelector<HTMLElement>('input:not([type=radio]), textarea')?.focus({ preventScroll: true });
+		};
+
+		// Un paso es válido si sus campos obligatorios lo son
+		const valido = (i: number) => {
+			const campos = [...pasos[i].querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')];
+			const malo = campos.find((c) => !c.checkValidity());
+			if (malo) {
+				estado.textContent = malo.type === 'radio' ? (form.dataset.falta ?? '') : malo.validationMessage;
+				if (malo.type !== 'radio') malo.focus();
+				return false;
+			}
+			return true;
+		};
+
+		siguiente.addEventListener('click', () => valido(actual) && mostrar(actual + 1));
+		atras.addEventListener('click', () => mostrar(actual - 1));
+		// Elegir una opción del primer paso ya avanza
+		pasos[0].addEventListener('change', () => setTimeout(() => mostrar(1), 180));
+
+		form.addEventListener('submit', async (e) => {
+			e.preventDefault();
+			if (!valido(actual)) return;
+			const texto = enviar.textContent;
+			enviar.disabled = true;
+			enviar.textContent = form.dataset.enviando ?? '…';
+			try {
+				const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+				if (!res.ok) throw new Error(String(res.status));
+				pasos.forEach((p) => (p.hidden = true));
+				form.querySelector<HTMLElement>('[data-acciones]')!.hidden = true;
+				form.querySelector<HTMLElement>('[data-barra]')!.style.width = '100%';
+				form.querySelector('[data-ticket]')!.textContent = '#AR-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+				form.querySelector<HTMLElement>('[data-hecho]')!.hidden = false;
+				dispatchEvent(new CustomEvent('portfolio:sonido', { detail: 880 }));
+			} catch {
+				estado.textContent = form.dataset.error ?? '';
+			} finally {
+				enviar.disabled = false;
+				enviar.textContent = texto;
+			}
+		});
+	}
+</script>

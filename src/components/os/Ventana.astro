@@ -1,0 +1,55 @@
+---
+// Una ventana del escritorio. El gestor de ventanas (Escritorio.astro) se
+// encarga de abrirla, moverla, cambiar su tamaño, minimizarla y cerrarla.
+import Icono, { type NombreIcono } from './Icono.astro';
+import { textosOS } from '../../i18n/os';
+import { getIdioma } from '../../i18n/ui';
+
+interface Props {
+	id: string;
+	titulo: string;
+	icono: NombreIcono;
+	color?: string;
+	/** Tamaño preferido en píxeles (se ajusta a la pantalla). */
+	ancho?: number;
+	alto?: number;
+	/** Cuerpo sin margen interior (terminal, navegador…). */
+	sinMargen?: boolean;
+}
+
+const { id, titulo, icono, color = 'var(--surface-2)', ancho = 720, alto = 520, sinMargen = false } = Astro.props;
+const t = textosOS[getIdioma(Astro.currentLocale)].ventana;
+---
+
+<section
+	class="ventana"
+	id={`v-${id}`}
+	data-ventana={id}
+	data-titulo={titulo}
+	data-ancho={ancho}
+	data-alto={alto}
+	role="dialog"
+	aria-labelledby={`t-${id}`}
+	tabindex="-1"
+	hidden
+>
+	<header class="v-barra" data-arrastrar>
+		<span class="v-icono" style={`--color: ${color}`}><Icono nombre={icono} tamano={14} /></span>
+		<h2 class="v-titulo" id={`t-${id}`}>{titulo}</h2>
+		<div class="v-botones">
+			<button type="button" data-accion="minimizar" aria-label={t.minimizar} title={t.minimizar}>
+				<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" /></svg>
+			</button>
+			<button type="button" data-accion="maximizar" aria-label={t.maximizar} title={t.maximizar}>
+				<svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8" rx="1.5" /></svg>
+			</button>
+			<button type="button" data-accion="cerrar" aria-label={t.cerrar} title={t.cerrar}>
+				<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" /></svg>
+			</button>
+		</div>
+	</header>
+	<div class:list={['v-cuerpo', { 'sin-margen': sinMargen }]}>
+		<slot />
+	</div>
+	<span class="v-tirador" data-redimensionar title={t.redimensionar} aria-hidden="true"></span>
+</section>

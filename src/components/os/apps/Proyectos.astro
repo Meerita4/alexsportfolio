@@ -1,0 +1,150 @@
+---
+// Carpeta de proyectos: un archivo por proyecto y uno vacío para el siguiente.
+import { proyectos, slug } from '../../../i18n/proyectos';
+import { textosOS } from '../../../i18n/os';
+import { getIdioma } from '../../../i18n/ui';
+
+const idioma = getIdioma(Astro.currentLocale);
+const t = textosOS[idioma].proyecto;
+---
+
+<div class="explorador">
+	<div class="e-ruta mono">
+		<span>~/proyectos</span>
+		<span class="e-total">{proyectos.length + 1} {t.elementos}</span>
+	</div>
+	<ul class="e-rejilla">
+		{proyectos.map((p) => (
+			<li>
+				<button type="button" class="e-archivo" data-abrir={`p-${slug(p)}`}>
+					<span class="e-miniatura">
+						{p.imagen && <img src={p.imagen} alt="" loading="lazy" width="320" height="200" />}
+						<span class="e-tipo mono">{p.web ? 'web' : 'app'}</span>
+					</span>
+					<span class="e-nombre">{p.titulo}</span>
+					<span class="e-resumen">{p.resumen[idioma]}</span>
+				</button>
+			</li>
+		))}
+		<li>
+			<button type="button" class="e-archivo e-siguiente" data-abrir="nuevo">
+				<span class="e-miniatura"><span class="e-mas" aria-hidden="true">+</span></span>
+				<span class="e-nombre mono">{t.siguiente}</span>
+				<span class="e-resumen">{t.siguienteTexto}</span>
+			</button>
+		</li>
+	</ul>
+</div>
+
+<style>
+	.e-ruta {
+		display: flex;
+		justify-content: space-between;
+		gap: 1rem;
+		font-size: 0.78rem;
+		color: var(--muted);
+		padding: 0.5rem 0.75rem;
+		margin-bottom: 1rem;
+		border: 1px solid var(--line);
+		border-radius: 8px;
+		background: rgba(0, 0, 0, 0.25);
+	}
+
+	.e-rejilla {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+		gap: 1rem;
+	}
+
+	.e-archivo {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		width: 100%;
+		padding: 0.6rem;
+		text-align: left;
+		font: inherit;
+		color: inherit;
+		background: transparent;
+		border: 1px solid transparent;
+		border-radius: 12px;
+		cursor: pointer;
+		transition: background 0.2s, border-color 0.2s, transform 0.25s var(--ease);
+	}
+
+	.e-archivo:hover {
+		background: rgba(255, 255, 255, 0.04);
+		border-color: var(--line);
+		transform: translateY(-3px);
+	}
+
+	.e-miniatura {
+		position: relative;
+		display: grid;
+		place-items: center;
+		aspect-ratio: 16 / 10;
+		margin-bottom: 0.4rem;
+		border-radius: 8px;
+		overflow: hidden;
+		background: var(--surface);
+		border: 1px solid var(--line);
+	}
+
+	.e-miniatura img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		object-position: top;
+		transition: transform 0.5s var(--ease);
+	}
+
+	.e-archivo:hover .e-miniatura img {
+		transform: scale(1.05);
+	}
+
+	.e-tipo {
+		position: absolute;
+		top: 6px;
+		right: 6px;
+		font-size: 0.65rem;
+		padding: 0.1rem 0.4rem;
+		border-radius: 4px;
+		background: rgba(0, 0, 0, 0.75);
+		color: var(--text-2);
+	}
+
+	.e-nombre {
+		font-weight: 600;
+		font-size: 0.95rem;
+	}
+
+	.e-resumen {
+		font-size: 0.8rem;
+		color: var(--muted);
+		line-height: 1.35;
+	}
+
+	.e-siguiente .e-miniatura {
+		border: 1.5px dashed rgba(255, 106, 43, 0.55);
+		background: rgba(255, 106, 43, 0.04);
+	}
+
+	.e-mas {
+		font-size: 2.4rem;
+		font-weight: 300;
+		color: var(--accent);
+		transition: transform 0.3s var(--ease);
+	}
+
+	.e-siguiente:hover .e-mas {
+		transform: rotate(90deg) scale(1.15);
+	}
+
+	.e-siguiente .e-nombre {
+		color: var(--accent);
+		font-size: 0.85rem;
+	}
+</style>

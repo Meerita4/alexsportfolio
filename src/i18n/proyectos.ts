@@ -5,6 +5,9 @@
 //  su resumen y descripción en cada idioma. Pon `destacado: true` para
 //  que ocupe todo el ancho. La captura va en public/images/projects/
 //  (mejor .webp, unos 1200 px de ancho).
+//  Cada proyecto aparece solo en el escritorio (carpeta Proyectos, su
+//  propia ventana y el widget "en producción") y en la versión simple.
+//  `casoIA: true` enlaza su ventana con el Laboratorio IA.
 // =====================================================================
 import type { Idioma } from './ui';
 
@@ -21,7 +24,17 @@ export interface Proyecto {
 	github?: string;
 	destacado?: boolean;
 	enDesarrollo?: boolean;
+	casoIA?: boolean;
 }
+
+/** Identificador para URLs y ventanas: "Hermandad de Santa Ángela" → "hermandad-de-santa-angela". */
+export const slug = (p: Proyecto) =>
+	p.titulo
+		.normalize('NFD')
+		.replace(/[\u0300-\u036f]/g, '')
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-|-$/g, '');
 
 export const proyectos: Proyecto[] = [
 	{
@@ -68,6 +81,7 @@ export const proyectos: Proyecto[] = [
 		},
 		web: 'https://www.nicolenails.es',
 		github: 'https://github.com/ALJE-Solutions/nicolenails',
+		casoIA: true,
 	},
 	{
 		titulo: 'MediControl',
