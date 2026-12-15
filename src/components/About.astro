@@ -12,8 +12,11 @@ const t = useTextos(Astro.currentLocale).sobreMi;
 				<div class="about-description">
 					{t.parrafos.map((p) => <p>{p}</p>)}
 				</div>
-				
-				
+
+				<h3>{t.formacion}</h3>
+				<ul class="education-list">
+					{t.estudios.map((estudio) => <li>{estudio}</li>)}
+				</ul>
 			</div>
 			
 			<div class="skills-container reveal">
@@ -49,6 +52,17 @@ const t = useTextos(Astro.currentLocale).sobreMi;
 						</div>
 					</div>
 					
+					<div class="skill-category">
+						<h4>{t.iaDatos}</h4>
+						<div class="skills-list">
+							<span class="skill-tag">Python</span>
+							<span class="skill-tag">Machine Learning</span>
+							<span class="skill-tag">IA generativa</span>
+							<span class="skill-tag">LLMs</span>
+							<span class="skill-tag">Big Data</span>
+						</div>
+					</div>
+
 					<div class="skill-category">
 						<h4>{t.herramientas}</h4>
 						<div class="skills-list">
@@ -101,6 +115,24 @@ const t = useTextos(Astro.currentLocale).sobreMi;
 	.about-text h3,
 	.skills-container h3 {
 		margin-bottom: var(--space-xl);
+		color: var(--color-text-primary);
+	}
+
+	.education-list {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: var(--space-sm);
+	}
+
+	.education-list li {
+		background: var(--color-surface);
+		padding: var(--space-md) var(--space-lg);
+		border-radius: var(--radius-lg);
+		border-left: 3px solid var(--color-primary);
+		box-shadow: var(--shadow-sm);
+		font-weight: 500;
 		color: var(--color-text-primary);
 	}
 

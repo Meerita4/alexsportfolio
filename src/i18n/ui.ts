@@ -32,7 +32,7 @@ const es = {
 	meta: {
 		titulo: 'Alejandro Rodríguez Mera · Desarrollador Full Stack',
 		descripcion:
-			'Portfolio de Alejandro Rodríguez Mera, desarrollador Full Stack en Sanlúcar de Barrameda (Cádiz). Webs y aplicaciones con Astro, React, Flutter y Supabase.',
+			'Portfolio de Alejandro Rodríguez Mera, desarrollador Full Stack en Sanlúcar de Barrameda (Cádiz). Webs y aplicaciones con Astro, React, Flutter y Supabase, con IA integrada en el desarrollo. Técnico en DAM y máster en IA y Big Data.',
 		saltar: 'Saltar al contenido',
 	},
 	nav: {
@@ -48,7 +48,7 @@ const es = {
 	hero: {
 		hola: 'Hola, soy',
 		rol: 'Desarrollador Full Stack',
-		subtitulo: 'Especializado en frontend con React y Web3. Construyo aplicaciones rápidas, escalables y con buen UX.',
+		subtitulo: 'Desarrollo webs y apps con la IA como parte de mi día a día. Construyo aplicaciones rápidas, escalables y con buen UX.',
 		descripcion: 'Apasionado por crear experiencias digitales con código limpio y diseño intuitivo. Siempre en busca de nuevos desafíos.',
 		verProyectos: 'Ver mis proyectos',
 		contactar: 'Contactar',
@@ -60,10 +60,17 @@ const es = {
 		quienSoy: 'Quién soy',
 		parrafos: [
 			'Soy un desarrollador Full Stack apasionado por la tecnología y la creación de soluciones digitales innovadoras. Con experiencia en el desarrollo tanto frontend como backend, me especializo en crear aplicaciones web modernas, escalables y centradas en el usuario.',
+			'Trabajo con inteligencia artificial a diario: la uso para diseñar, programar, revisar y probar código, y la integro en las aplicaciones cuando aporta valor real. Me formé en Desarrollo de Aplicaciones Multiplataforma (DAM) y después hice un máster en Inteligencia Artificial y Big Data, así que entiendo tanto el desarrollo de software como los modelos y los datos que hay detrás.',
 			'Mi enfoque se basa en escribir código limpio, seguir las mejores prácticas y mantenerme actualizado con las últimas tendencias tecnológicas. Disfruto trabajando en equipo y enfrentando nuevos desafíos que me permitan crecer profesionalmente.',
 		],
 		tecnologias: 'Tecnologías y herramientas',
 		herramientas: 'Herramientas',
+		iaDatos: 'IA y datos',
+		formacion: 'Formación',
+		estudios: [
+			'Máster en Inteligencia Artificial y Big Data',
+			'Técnico Superior en Desarrollo de Aplicaciones Multiplataforma (DAM)',
+		],
 		experiencia: 'Experiencia',
 		trabajos: [
 			{
@@ -123,7 +130,7 @@ const en: Textos = {
 	meta: {
 		titulo: 'Alejandro Rodríguez Mera · Full Stack Developer',
 		descripcion:
-			'Portfolio of Alejandro Rodríguez Mera, Full Stack developer based in Sanlúcar de Barrameda (Cádiz, Spain). Websites and apps built with Astro, React, Flutter and Supabase.',
+			"Portfolio of Alejandro Rodríguez Mera, Full Stack developer based in Sanlúcar de Barrameda (Cádiz, Spain). Websites and apps built with Astro, React, Flutter and Supabase, with AI built into the development process. Cross-platform app development graduate with a master's in AI and Big Data.",
 		saltar: 'Skip to content',
 	},
 	nav: {
@@ -139,7 +146,7 @@ const en: Textos = {
 	hero: {
 		hola: "Hi, I'm",
 		rol: 'Full Stack Developer',
-		subtitulo: 'Frontend specialist in React and Web3. I build fast, scalable apps with great UX.',
+		subtitulo: 'I build websites and apps with AI as part of my everyday workflow. Fast, scalable apps with great UX.',
 		descripcion: 'Passionate about creating digital experiences with clean code and intuitive design. Always looking for new challenges.',
 		verProyectos: 'See my projects',
 		contactar: 'Get in touch',
@@ -151,10 +158,17 @@ const en: Textos = {
 		quienSoy: 'Who I am',
 		parrafos: [
 			"I'm a Full Stack developer passionate about technology and building innovative digital solutions. With experience in both frontend and backend development, I specialise in modern, scalable, user-centred web applications.",
+			'I work with artificial intelligence every day: I use it to design, write, review and test code, and I build it into applications where it adds real value. I trained in Cross-Platform Application Development (DAM) and then completed a master\'s degree in Artificial Intelligence and Big Data, so I understand both software development and the models and data behind it.',
 			'My approach is based on writing clean code, following best practices and keeping up with the latest technology trends. I enjoy working in a team and taking on new challenges that help me grow professionally.',
 		],
 		tecnologias: 'Technologies and tools',
 		herramientas: 'Tools',
+		iaDatos: 'AI and data',
+		formacion: 'Education',
+		estudios: [
+			"Master's degree in Artificial Intelligence and Big Data",
+			'Higher Technician in Cross-Platform Application Development (DAM)',
+		],
 		experiencia: 'Experience',
 		trabajos: [
 			{
@@ -212,7 +226,7 @@ const de: Textos = {
 	meta: {
 		titulo: 'Alejandro Rodríguez Mera · Full-Stack-Entwickler',
 		descripcion:
-			'Portfolio von Alejandro Rodríguez Mera, Full-Stack-Entwickler aus Sanlúcar de Barrameda (Cádiz, Spanien). Websites und Apps mit Astro, React, Flutter und Supabase.',
+			'Portfolio von Alejandro Rodríguez Mera, Full-Stack-Entwickler aus Sanlúcar de Barrameda (Cádiz, Spanien). Websites und Apps mit Astro, React, Flutter und Supabase, mit KI als festem Teil der Entwicklung. Ausbildung in Anwendungsentwicklung (DAM) und Master in KI und Big Data.',
 		saltar: 'Zum Inhalt springen',
 	},
 	nav: {
@@ -228,7 +242,7 @@ const de: Textos = {
 	hero: {
 		hola: 'Hallo, ich bin',
 		rol: 'Full-Stack-Entwickler',
-		subtitulo: 'Spezialisiert auf Frontend mit React und Web3. Ich entwickle schnelle, skalierbare Anwendungen mit guter UX.',
+		subtitulo: 'Ich entwickle Websites und Apps mit KI als festem Teil meines Arbeitsalltags – schnell, skalierbar und mit guter UX.',
 		descripcion: 'Mit Leidenschaft für digitale Erlebnisse mit sauberem Code und intuitivem Design. Immer auf der Suche nach neuen Herausforderungen.',
 		verProyectos: 'Meine Projekte',
 		contactar: 'Kontakt aufnehmen',
@@ -240,10 +254,17 @@ const de: Textos = {
 		quienSoy: 'Wer ich bin',
 		parrafos: [
 			'Ich bin Full-Stack-Entwickler mit Leidenschaft für Technologie und innovative digitale Lösungen. Mit Erfahrung im Frontend wie im Backend bin ich auf moderne, skalierbare und nutzerzentrierte Webanwendungen spezialisiert.',
+			'Ich arbeite täglich mit künstlicher Intelligenz: Ich nutze sie, um Code zu entwerfen, zu schreiben, zu prüfen und zu testen, und integriere sie in Anwendungen, wo sie echten Mehrwert bringt. Nach meiner Ausbildung in plattformübergreifender Anwendungsentwicklung (DAM) habe ich einen Master in Künstlicher Intelligenz und Big Data abgeschlossen – ich verstehe also sowohl die Softwareentwicklung als auch die Modelle und Daten dahinter.',
 			'Mein Ansatz: sauberer Code, bewährte Methoden und ein Blick auf die neuesten Technologietrends. Ich arbeite gerne im Team und stelle mich neuen Herausforderungen, die mich beruflich weiterbringen.',
 		],
 		tecnologias: 'Technologien und Tools',
 		herramientas: 'Tools',
+		iaDatos: 'KI und Daten',
+		formacion: 'Ausbildung',
+		estudios: [
+			'Master in Künstlicher Intelligenz und Big Data',
+			'Staatlich anerkannte Ausbildung in plattformübergreifender Anwendungsentwicklung (DAM)',
+		],
 		experiencia: 'Berufserfahrung',
 		trabajos: [
 			{
