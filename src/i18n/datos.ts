@@ -4,7 +4,7 @@ export const contacto = {
 	telefono: '+34 645 14 37 48',
 	telefonoEnlace: 'tel:+34645143748',
 	github: 'https://github.com/Meerita4',
-	linkedin: 'https://www.linkedin.com/in/alejandro-rodriguez-mera-80683a338/',
+	linkedin: 'https://www.linkedin.com/in/alexrmera/',
 	formspree: 'https://formspree.io/f/xwprpnyq',
 	/** CV por idioma: en alemán se ofrece el de inglés. */
 	cv: {
