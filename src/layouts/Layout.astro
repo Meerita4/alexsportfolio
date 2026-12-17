@@ -42,6 +42,11 @@ const locales = { es: 'es_ES', en: 'en_GB', de: 'de_DE' } as const;
 		<meta property="og:description" content={description} />
 		<meta property="og:locale" content={locales[idioma]} />
 		{lista.filter((l) => l !== idioma).map((l) => <meta property="og:locale:alternate" content={locales[l]} />)}
+		<meta property="og:url" content={url(ruta(idioma))} />
+		<meta property="og:image" content={url('/og-image.jpg')} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content="Alejandro Rodríguez Mera, desarrollador full stack" />
 
 		<!-- Versiones en otros idiomas -->
 		<link rel="canonical" href={url(ruta(idioma))} />
@@ -52,6 +57,7 @@ const locales = { es: 'es_ES', en: 'en_GB', de: 'de_DE' } as const;
 		<meta property="twitter:card" content="summary_large_image" />
 		<meta property="twitter:title" content={title} />
 		<meta property="twitter:description" content={description} />
+		<meta property="twitter:image" content={url('/og-image.jpg')} />
 
 		<!--
 			Arranque del escritorio: solo la primera visita, solo con JavaScript
