@@ -5,7 +5,7 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
 	// Dominio de la web: Google recibe las URLs completas de cada idioma.
 	// Si cambias de dominio, cámbialo aquí.
-	site: 'https://alexsportfolio.vercel.app',
+	site: 'https://www.alexrmera.com',
 	i18n: {
 		defaultLocale: 'es',
 		locales: ['es', 'en', 'de'],
