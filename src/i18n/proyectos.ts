@@ -106,27 +106,6 @@ export const proyectos: Proyecto[] = [
 		casoIA: true,
 	},
 	{
-		titulo: 'MediControl',
-		resumen: {
-			es: 'Gestión inteligente de medicamentos',
-			en: 'Smart medication management',
-			de: 'Intelligente Medikamentenverwaltung',
-		},
-		descripcion: {
-			es: 'Aplicación para la gestión de medicamentos que permite llevar un control de la medicación, recibir recordatorios de toma y consultar información sobre interacciones y efectos secundarios.',
-			en: 'Medication management app to keep track of your medicines, get dose reminders and look up information about interactions and side effects.',
-			de: 'App zur Medikamentenverwaltung: Medikation im Blick behalten, Einnahme-Erinnerungen erhalten und Informationen zu Wechselwirkungen und Nebenwirkungen abrufen.',
-		},
-		tecnologias: ['Dart', 'Flutter', 'Supabase'],
-		imagen: '/images/projects/medicontrol.webp',
-		alt: {
-			es: 'MediControl - Aplicación de gestión de medicamentos',
-			en: 'MediControl - Medication management app',
-			de: 'MediControl - App zur Medikamentenverwaltung',
-		},
-		github: 'https://github.com/Meerita4/medicontrol',
-	},
-	{
 		titulo: '541Top',
 		resumen: {
 			es: 'Web de entrenamiento de vela',
