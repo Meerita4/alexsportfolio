@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dale vida a tu Excel</title>
+<meta name="description" content="Abre un CSV, haz una pregunta y mira cómo cada fila, convertida en un punto, se mueve hasta formar la respuesta.">
+<meta property="og:title" content="Dale vida a tu Excel">
+<meta property="og:description" content="Cada fila es un punto. Pregunta y se mueven hasta formar la respuesta.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://www.alexrmera.com/excel/portada.jpg">
+<meta property="og:url" content="https://www.alexrmera.com/excel">
+<meta name="author" content="Alejandro Rodríguez Mera">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#0f182b);--ink:light-dark(#131f38,#eef1f7);--dim:light-dark(#56617a,#a4afc6);--dot:light-dark(#8d99b1,#5d6d91);--hot:light-dark(#f0501f,#ff6d3d);--btn:light-dark(#131f38,#eef1f7);--line:light-dark(#d5d3cd,#2b3855);--field:light-dark(#fff,#18243d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;display:flex;flex-direction:column;min-height:600px;overflow-x:clip;padding:0 max(16px,3vw)}
+button,input,select{font:inherit;color:inherit;border-radius:10px;border:1px solid var(--line);background:var(--field);min-height:44px;padding:0 14px}
+button{cursor:pointer;font-weight:500}button:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.main{background:var(--btn);color:var(--bg);border-color:var(--btn)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;align-items:center;gap:12px;padding-top:14px}
+header b{font:600 18px/1.2 Poppins,sans-serif;flex:1}
+#say{padding-top:10px;min-height:112px}
+h1{font:700 clamp(24px,3.6vw,40px)/1.1 Poppins,sans-serif;margin:0 0 6px;max-width:24em;text-wrap:balance}
+#say p{margin:0;color:var(--dim);max-width:72ch}
+</style>
+<header><b>Dale vida a tu Excel</b><button id="open" class="main">Abrir mi CSV</button><input id="file" type="file" accept=".csv,.tsv,.txt" hidden></header>
+<div id="say" aria-live="polite"><h1 id="h">40.000 socios, un punto por cada uno</h1><p id="p">Pregunta algo y se colocan solos.</p></div>
+<style>
+#stage{position:relative;flex:1;min-height:230px;margin:6px 0 0}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#ax span{position:absolute;text-align:center;font-size:13px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#ax b{font:700 17px/1.2 Poppins,sans-serif;display:block}
+#ax .top{color:var(--hot)}#ax .l{text-align:left}#ax .r{text-align:right}#ax i{font-style:normal;color:var(--dim)}
+#tip{position:absolute;z-index:3;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 12px;font-size:13px;line-height:1.5;max-width:240px;display:none;overflow-wrap:anywhere}
+#drop{position:fixed;inset:0;z-index:9;background:var(--hot);color:#fff;display:none;place-items:center;font:700 32px Poppins,sans-serif;text-align:center}
+</style>
+<div id="stage"><canvas id="c" role="img" aria-label="Gráfico de puntos, una fila por punto"></canvas><div id="ax"></div><div id="tip"></div></div>
+<style>
+#chips{display:flex;gap:8px;overflow-x:auto;padding:8px 2px;scrollbar-width:none}#chips button{flex:none;border-radius:22px}
+#chips [aria-pressed=true]{border-color:var(--hot);box-shadow:inset 0 0 0 1px var(--hot)}
+form{display:flex;gap:8px}form input{flex:1;font-size:16px}
+#adj{display:flex;flex-wrap:wrap;gap:8px 14px;padding:8px 0 4px}
+#adj label{font-size:13px;color:var(--dim);display:grid;gap:2px;flex:1 1 130px}#adj select{width:100%;font-size:16px;color:var(--ink)}
+summary{cursor:pointer;min-height:36px;padding-top:9px;font-size:14px;color:var(--dim)}
+#note{font-size:13px;color:var(--dim);margin:0;padding-bottom:12px}
+</style>
+<div id="chips"></div>
+<form id="ask"><input id="q" autocomplete="off" aria-label="Pregunta" placeholder="Escribe una pregunta sobre tus datos"><button class="main" id="go">Preguntar</button></form>
+<details><summary>Ajustar el gráfico a mano</summary><div id="adj">
+<label>Ver<select id="sM"><option value="pct">Porcentaje</option><option value="num">Cantidad</option><option value="rel">Relación</option></select></label>
+<label><span id="lX">Repartir por</span><select id="sX"></select></label>
+<label id="wY">Eje vertical<select id="sY"></select></label>
+<label>Destacar en naranja<select id="sH"></select></label></div></details>
+<p id="note"></p><div id="drop">Suelta tu CSV aquí</div>
+<script>
+{
+const $=i=>document.getElementById(i),nf=new Intl.NumberFormat('es-ES',{maximumFractionDigits:1}),n0=new Intl.NumberFormat('es-ES',{maximumFractionDigits:0,useGrouping:'always'}),pc=v=>(v<.0995?nf:n0).format(v*100)+'\u00a0%';
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const DEMO='Datos de ejemplo: los socios de este gimnasio son inventados. ',PRIV='Tu archivo se lee en este dispositivo y no se envía a ningún sitio.';
+let T=null,spec=null,chips=[],demo=true;
+
+/* ---------- MOTOR: datos -> posiciones. Sin DOM, sin IA: esta es la pieza para pasar a Blood ---------- */
+const Motor={
+ // celdas de una rejilla que llena una caja de abajo arriba; ids ya ordenados
+ caja(ids,x,y,w,h,s,X,Y,S){const cols=Math.max(1,Math.round(w/s)),c=w/cols,d=Math.min(c*.84,9);
+  for(let k=0;k<ids.length;k++){const i=ids[k];X[i]=x+(k%cols+.5)*c;Y[i]=y+h-((k/cols|0)+.5)*c;S[i]=d}},
+ disco(n,cx,cy,R,X,Y,S){const k=R/Math.sqrt(n),d=Math.min(k*1.5,9);for(let i=0;i<n;i++){const r=k*Math.sqrt(i+.5),a=i*2.399963;X[i]=cx+r*Math.cos(a);Y[i]=cy+r*Math.sin(a);S[i]=d}},
+ barras(g,G,hot,b,pct,X,Y,S){const n=g.length,L=Array.from({length:G},()=>[]),R=Array.from({length:G},()=>[]);
+  for(let i=0;i<n;i++)(hot[i]?L:R)[g[i]].push(i);
+  const sl=b.w/G,w=sl*.82,all=L.map((a,k)=>a.concat(R[k])),mx=Math.max(1,...all.map(a=>a.length)),s0=Math.sqrt(w*b.h/mx);
+  all.forEach((ids,k)=>{if(!ids.length)return;const x=b.x+sl*k+(sl-w)/2;let s=pct?Math.sqrt(w*b.h/ids.length):s0;
+   const c=Math.max(1,Math.ceil(w/s));this.caja(ids,x,b.y,w,b.h,w/c,X,Y,S)});
+  return all.map((a,k)=>({n:a.length,hot:L[k].length,x:b.x+sl*k,w:sl}))},
+ nube(a,c,b,ra,rc,X,Y,S,r){const n=a.length,d=Math.max(1.4,Math.min(5,Math.sqrt(b.w*b.h/n)*.8));
+  for(let i=0;i<n;i++){const u=(Math.min(ra[1],Math.max(ra[0],a[i]))-ra[0]+ra[2]*(r[i]-.5))/(ra[1]-ra[0]),v=(Math.min(rc[1],Math.max(rc[0],c[i]))-rc[0]+rc[2]*(r[(i*7+3)%n]-.5))/(rc[1]-rc[0]);
+   X[i]=b.x+Math.min(1,Math.max(0,u))*b.w;Y[i]=b.y+(1-Math.min(1,Math.max(0,v)))*b.h;S[i]=d}}
+};
+
+/* ---------- Lectura de CSV ---------- */
+const MAXR=300000,MAXC=4e6;
+async function readCSV(file,tick){
+ const head=new Uint8Array(await file.slice(0,65536).arrayBuffer());let enc='utf-8';
+ if(head[0]===255&&head[1]===254)enc='utf-16le';else try{new TextDecoder('utf-8',{fatal:true}).decode(head,{stream:true})}catch{enc='windows-1252'}
+ const first=new TextDecoder(enc).decode(head).split(/\r?\n/).find(l=>l.trim())||'';
+ const sep=[';',',','\t','|'].map(s=>[s,first.split(s).length]).sort((a,b)=>b[1]-a[1])[0][0];
+ const dec=new TextDecoder(enc),rd=file.stream().getReader();let H=null,C=[],row=[],f='',q=false,pq=false,n=0,cap=MAXR,done=false,got=0,bad=0;
+ const end=()=>{row.push(f);f='';if(row.length===1&&!row[0].trim()){row=[];return}
+  if(!H){const seen={};H=row.map((h,i)=>{h=h.trim()||'Columna '+(i+1);seen[h]=(seen[h]||0)+1;return seen[h]>1?h+' '+seen[h]:h});C=H.map(()=>[]);cap=Math.min(MAXR,Math.floor(MAXC/H.length))}
+  else if(n<cap){if(row.length!==H.length)bad++;for(let i=0;i<H.length;i++)C[i].push((row[i]??'').trim());n++}else done=true;row=[]};
+ while(!done){const{value,done:d}=await rd.read();const s=d?dec.decode():dec.decode(value,{stream:true});
+  for(let i=0;i<s.length&&!done;i++){const ch=s[i];
+   if(q){if(ch==='"'){q=false;pq=true}else f+=ch;continue}
+   if(ch==='"'){if(pq){f+='"';q=true;pq=false}else if(!f)q=true;else f+=ch;continue}
+   pq=false;if(ch===sep){row.push(f);f=''}else if(ch==='\n')end();else if(ch!=='\r')f+=ch}
+  if(d){if(f||row.length)end();break}got+=value.length;tick(got/file.size);await new Promise(r=>setTimeout(r))}
+ if(done)rd.cancel();if(!H||!n)throw Error('El archivo no tiene filas de datos.');if(H.length<2)throw Error('Solo veo una columna. Guárdalo como CSV separado por comas o punto y coma.');
+ return{names:H,cols:C,n,cut:done,sep,bad}}
+function table(raw){const n=raw.n,cols=[];
+ raw.names.forEach((name,ci)=>{const v=raw.cols[ci];let full=0,num=0,dat=0,com=0,tho=0,dot=0;const step=Math.max(1,n/4000|0);
+  for(let i=0;i<n;i+=step){const s=v[i];if(!s)continue;full++;const t=s.replace(/[€$%\s]/g,'');
+   if(/^\d{4}-\d\d?-\d\d?/.test(s)||/^\d\d?[\/.-]\d\d?[\/.-]\d{4}/.test(s))dat++;else if(/^[-+]?[\d.,]+$/.test(t)&&/\d/.test(t)){num++;if(/,\d+$/.test(t)&&!/,\d{3}(,|$)/.test(t))com++;if(/^\d{1,3}(\.\d{3})+$/.test(t))tho++;else if(/\.\d+$/.test(t))dot++}}
+  if(!full)return;
+  if(num/full>.9){const eu=com>0||(tho&&!dot&&raw.sep===';'),a=new Float64Array(n);let int=true;
+   for(let i=0;i<n;i++){let t=v[i].replace(/[€$%\s]/g,'');t=eu?t.replace(/\./g,'').replace(',','.'):t.replace(/,/g,'');a[i]=t===''?NaN:+t;if(int&&a[i]%1)int=false}
+   const so=Float64Array.from(a.filter(x=>x===x)).sort(),m=so.length,u=new Set(so);
+   if(int&&u.size>m*.97&&m>50)return;if(u.size<2)return;
+   if(u.size===2){cols.push(cat(name,v.map(s=>s||'(vacío)')));return}
+   cols.push({name,kind:'num',a,int,min:so[0],max:so[m-1],lo:so[m*.01|0],hi:so[Math.min(m-1,m*.99|0)],p90:so[m*.9|0],u:u.size});return}
+  if(dat/full>.9){const d=v.map(s=>{let m=/^(\d{4})-(\d\d?)/.exec(s);if(m)return[m[1],m[2]];m=/^\d\d?[\/.-](\d\d?)[\/.-](\d{4})/.exec(s);return m?[m[2],m[1]]:null}),ys=new Set(d.filter(Boolean).map(x=>x[0]));
+   cols.push(cat(name,d.map(x=>!x?'(vacío)':ys.size>2?x[0]:x[0]+'-'+x[1].padStart(2,'0')),true));return}
+  const c=cat(name,v.map(s=>s||'(vacío)'));if(c.vals.length>1&&c.vals.length<=Math.min(400,n*.5))cols.push(c)});
+ if(!cols.length)throw Error('No encuentro columnas con categorías o números para dibujar.');
+ return{n,cols,raw}}
+function cat(name,v,ord){const m=new Map(),a=new Int32Array(v.length),k=[];for(let i=0;i<v.length;i++){let j=m.get(v[i]);if(j===undefined){j=m.size;m.set(v[i],j);k.push(0)}a[i]=j;k[j]++}
+ const vals=[...m.keys()],o=vals.map((_,i)=>i).sort((x,y)=>ord?(vals[x]<vals[y]?-1:1):k[y]-k[x]),inv=[];o.forEach((x,i)=>inv[x]=i);for(let i=0;i<a.length;i++)a[i]=inv[a[i]];
+ return{name,kind:'cat',ord,a,vals:o.map(i=>vals[i]),cnt:o.map(i=>k[i])}}
+const YES=/^(si|yes|true|1|baja|perdid.|cancelad.|abandon.*|devuelt.|impagad.)$/;
+const pos=c=>{const i=c.vals.findIndex(v=>YES.test(norm(v)));return i>=0?i:c.vals.length-1};
+
+/* ---------- Agrupar, destacar, buscar el factor más fuerte ---------- */
+function groups(c,max){const n=T.n,g=new Int32Array(n);
+ if(c.kind==='cat'){let L=c.vals.length;if(c.ord&&L>max){const per=Math.ceil(L/max),lab=[];for(let k=0;k<L;k+=per)lab.push(per>1&&c.vals[k+per-1]?c.vals[k]+' a '+c.vals[Math.min(L-1,k+per-1)]:c.vals[k]);for(let i=0;i<n;i++)g[i]=c.a[i]/per|0;return{g,lab}}
+  const over=L>max,m=over?max-1:L;for(let i=0;i<n;i++)g[i]=Math.min(c.a[i],m);return{g,lab:c.vals.slice(0,m).concat(over?['Otros']:[])}}
+ const span=c.hi-c.lo||1,raw=span/max;let p=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(k=>k*p).find(s=>(c.int?s%1===0&&s>=1:1)&&Math.ceil(c.hi/s)-Math.floor(c.lo/s)<=max)||10*p;if(c.int)st=Math.max(1,Math.round(st));
+ const b0=Math.floor(c.lo/st)*st,K=Math.max(1,Math.min(max,Math.floor((c.hi-b0)/st)+1));let miss=false;
+ for(let i=0;i<n;i++){const v=c.a[i];if(v!==v){g[i]=K;miss=true}else g[i]=Math.max(0,Math.min(K-1,Math.floor((v-b0)/st+1e-9)))}
+ const lab=[];for(let k=0;k<K;k++){const lo=b0+k*st,hi=lo+st;lab.push(k===K-1&&c.max>=hi?nf.format(lo)+' o más':k===0&&c.min<lo?'Menos de '+nf.format(hi):c.int?(st===1?nf.format(lo):nf.format(lo)+' a '+nf.format(hi-1)):nf.format(lo)+' a '+nf.format(hi))}
+ if(miss)lab.push('(vacío)');return{g,lab}}
+function hotOf(h){const o=new Uint8Array(T.n);if(!h)return o;const c=T.cols[h.c];if(c.kind==='cat')for(let i=0;i<T.n;i++)o[i]=c.a[i]===h.v?1:0;else for(let i=0;i<T.n;i++)o[i]=c.a[i]>=c.p90?1:0;return o}
+const hotName=h=>{const c=T.cols[h.c];return c.kind==='cat'?`«${c.name}: ${c.vals[h.v]}»`:`«${c.name}» de ${nf.format(c.p90)} o más`};
+function factor(h){const hot=hotOf(h);let tot=0;for(const x of hot)tot+=x;const p=tot/T.n;let best=-1,bs=-1;
+ T.cols.forEach((c,i)=>{if(i===h.c)return;const{g,lab}=groups(c,8),N=lab.map(()=>0),K=lab.map(()=>0);for(let j=0;j<T.n;j++){N[g[j]]++;K[g[j]]+=hot[j]}let s=0;N.forEach((m,k)=>{if(m>T.n*.01)s+=m*(K[k]/m-p)**2});if(s>bs){bs=s;best=i}});return best}
+const bins=()=>T.cols.map((c,i)=>i).filter(i=>T.cols[i].kind==='cat'&&T.cols[i].vals.length===2),nums=()=>T.cols.map((c,i)=>i).filter(i=>T.cols[i].kind==='num'),cats=()=>T.cols.map((c,i)=>i).filter(i=>T.cols[i].kind==='cat');
+function target(){const b=bins();const i=b.find(i=>/baja|churn|abandon|perdid|cancel|fuga|devol|devuel|impag|moros/.test(norm(T.cols[i].name)))??b[0];return i===undefined?null:{c:i,v:pos(T.cols[i])}}
+function suggest(){const o=[],t=target(),N=nums(),K=cats().filter(i=>!t||i!==t.c),nm=i=>T.cols[i].name;
+ if(t)o.push([`¿Qué influye más en «${nm(t.c)}»?`,{m:'pct',x:factor(t),h:t}]);
+ if(K[0]!==undefined)o.push([`¿Cómo se reparten por «${nm(K[0])}»?`,{m:'num',x:K[0],h:t}]);
+ if(N[1]!==undefined)o.push([`«${nm(N[0])}» frente a «${nm(N[1])}»`,{m:'rel',x:N[0],y:N[1],h:t}]);
+ if(N.length){const j=N[N.length-1],h={c:j,v:0},x=factor(h);if(x>=0)o.push([`¿Dónde está lo más alto de «${nm(j)}»?`,{m:'pct',x,h}])}
+ if(K[1]!==undefined)o.push([`¿Y por «${nm(K[1])}»?`,{m:t?'pct':'num',x:K[1],h:t}]);
+ return o}
+
+/* ---------- Entender la pregunta ---------- */
+function local(q){const s=' '+norm(q)+' ',t=target(),stem=w=>w.replace(/(es|s)$/,'');
+ const hit=T.cols.map((c,i)=>{let at=-1;for(const w of norm(c.name).split(/[^a-z0-9ñ]+/).filter(w=>w.length>2&&!/^(del|los|las|por|con|mes|total)$/.test(w))){const p=s.indexOf(stem(w));if(p>=0&&(at<0||p<at))at=p}return{i,at}}).filter(x=>x.at>=0).sort((a,b)=>a.at-b.at).map(x=>x.i);
+ if(/pag|gast|car[oa]s?\b|dinero|factur|vend/.test(s)){const m=nums().find(i=>/cuota|importe|precio|gasto|total|venta|euro|factur|ingres/.test(norm(T.cols[i].name)));if(m!==undefined&&!hit.includes(m))hit.push(m)}
+ let h=null;T.cols.forEach((c,i)=>{if(c.kind==='cat'&&c.vals.length<=40)c.vals.forEach((v,k)=>{const w=norm(v);if(w.length>2&&s.includes(w))h={c:i,v:k}})});
+ if(!h&&t&&(/perd|baja|abandon|fuga|se van|cancel|churn|devol|devuel|impag/.test(s)||hit.includes(t.c)))h=t;
+ const N=hit.filter(i=>T.cols[i].kind==='num');
+ if(N.length>1&&/relaci|frente|contra|compar| vs|segun|influye/.test(s))return{m:'rel',x:N[0],y:N[1],h:h||t};
+ if(!h&&N.length&&/mas |mayor|mejor|alto|top/.test(s))h={c:N[0],v:0};
+ const by=/ (por|segun|cada) /.exec(s),x=hit.filter(i=>!h||i!==h.c);
+ if(h){const X=x[0]??factor(h);return X<0?null:{m:/cuant/.test(s)?'num':'pct',x:X,h}}
+ if(x.length)return{m:'num',x:x[x.length-1],h:t&&t.c!==x[x.length-1]?t:null};return null}
+
+/* ---------- Dibujo WebGL ---------- */
+const cv=$('c'),gl=cv.getContext('webgl2',{antialias:false,alpha:true,premultipliedAlpha:true});let P,B={},U={},X,Y,S,H,A,R,t0=0,DUR=calm?1:1900,W=0,Ht=0,dpr=1;
+if(gl){const sh=(k,s)=>{const o=gl.createShader(k);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
+ P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,`#version 300 es
+in vec4 a;in vec4 b;in float r;uniform float t,k,live;uniform vec2 res;uniform float dpr;out float hot;out float sz;
+void main(){float p=clamp(t*1.55-r*.55,0.,1.);float e=p*p*p*(p*(p*6.-15.)+10.);vec2 d=b.xy-a.xy;float s=sin(3.14159*e);
+vec2 q=mix(a.xy,b.xy,e)+vec2(-d.y,d.x)*s*(r-.5)*.55+live*vec2(sin(k+r*40.),cos(k*.9+r*70.))*min(.45,b.z*.1);
+hot=mix(a.w,b.w,e);sz=max(1.,mix(a.z,b.z,e)*dpr);gl_PointSize=sz+1.;gl_Position=vec4(q/res*2.-1.,0,1);gl_Position.y*=-1.;}`));
+ gl.attachShader(P,sh(gl.FRAGMENT_SHADER,`#version 300 es
+precision mediump float;in float hot;in float sz;uniform vec3 c0,c1;uniform float al;out vec4 o;void main(){float d=length(gl_PointCoord-.5)*(sz+1.);float m=sz<1.6?1.:clamp(sz*.5-d+.5,0.,1.);float A=m*al;o=vec4(mix(c0,c1,hot)*A,A);}`));
+ gl.linkProgram(P);gl.useProgram(P);for(const u of['t','k','live','res','dpr','c0','c1','al'])U[u]=gl.getUniformLocation(P,u);
+ for(const[k,s]of[['a',4],['b',4],['r',1]]){B[k]=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,B[k]);const l=gl.getAttribLocation(P,k);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,s,gl.FLOAT,false,0,0)}
+ gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)}
+const put=(k,d)=>{if(gl){gl.bindBuffer(gl.ARRAY_BUFFER,B[k]);gl.bufferData(gl.ARRAY_BUFFER,d,gl.DYNAMIC_DRAW)}};
+const css=v=>{const e=document.createElement('i');e.style.color=`var(${v})`;document.body.append(e);const m=getComputedStyle(e).color.match(/[\d.]+/g).slice(0,3).map(x=>x/255);e.remove();return m};
+let col=[css('--dot'),css('--hot')];const recol=()=>{col=[css('--dot'),css('--hot')];wake()};
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',recol);new MutationObserver(recol).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const ease=p=>p*p*p*(p*(p*6-15)+10);
+function setPts(){const n=T.n,t=Math.min(1,(performance.now()-t0)/DUR);
+ if(!A||A.length!==n*4){A=new Float32Array(n*4);for(let i=0;i<n;i++){A[i*4]=W*R[i];A[i*4+1]=Ht*(1.1+R[(i*13+5)%n]);A[i*4+2]=2}}
+ else{const b=A.b;for(let i=0;i<n;i++){const e=ease(Math.max(0,Math.min(1,t*1.55-R[i]*.55))),j=i*4,dx=b[j]-A[j],dy=b[j+1]-A[j+1],s=Math.sin(Math.PI*e)*(R[i]-.5)*.55;A[j]+=dx*e-dy*s;A[j+1]+=dy*e+dx*s;A[j+2]+=(b[j+2]-A[j+2])*e;A[j+3]+=(b[j+3]-A[j+3])*e}}
+ const b=new Float32Array(n*4);for(let i=0;i<n;i++){b[i*4]=X[i];b[i*4+1]=Y[i];b[i*4+2]=S[i];b[i*4+3]=H[i]}
+ A.b=b;put('a',A);put('b',b);t0=performance.now();wake()}
+let raf=0;function wake(){if(!raf)raf=requestAnimationFrame(frame)}
+function frame(now){raf=0;if(!gl||!A)return;const t=Math.min(1,(now-t0)/DUR);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+ gl.uniform1f(U.t,t);gl.uniform1f(U.k,now/500);gl.uniform1f(U.live,calm?0:1);gl.uniform2f(U.res,W,Ht);gl.uniform1f(U.dpr,dpr);gl.uniform3fv(U.c0,col[0]);gl.uniform3fv(U.c1,col[1]);gl.uniform1f(U.al,spec&&spec.m==='rel'?.62:1);
+ gl.drawArrays(gl.POINTS,0,T.n);if(!calm||t<1)wake()}
+
+/* ---------- Escena: gráfico + respuesta calculada con los datos ---------- */
+const txt=(t,cls,x,y,w,big)=>{const e=document.createElement('span');e.className=cls;e.style.cssText=`left:${x}px;top:${y}px;width:${w}px`;if(big){const b=document.createElement('b');b.textContent=big;e.append(b)}const i=document.createElement('i');i.textContent=t;e.title=t;e.append(i);$('ax').append(e)};
+function layout(){const n=T.n;X=new Float32Array(n);Y=new Float32Array(n);S=new Float32Array(n);H=hotOf(spec?spec.h:target());$('ax').textContent='';if(!calm&&notice!==true){$('ax').getAnimations().forEach(a=>a.cancel());$('ax').animate([{opacity:0},{opacity:0,offset:.7},{opacity:1}],DUR)}
+ if(!spec){Motor.disco(n,W/2,Ht/2,Math.min(W,Ht)*.47,X,Y,S);return}
+ const cx=T.cols[spec.x];
+ if(spec.m==='rel'){const cy=T.cols[spec.y],b={x:8,y:30,w:W-16,h:Ht-62},far=c=>c.max>c.hi+(c.hi-c.lo)*.5,top=c=>far(c)?c.hi:c.max,rg=c=>{const st=c.u<200?(top(c)-c.min)/Math.max(1,c.u-1):0;return[c.min-st/2,(top(c)===c.min?c.min+1:top(c))+st/2,st]},f=c=>Float64Array.from(c.a,v=>v===v?Math.min(v,top(c)):c.min);
+  Motor.nube(f(cx),f(cy),b,rg(cx),rg(cy),X,Y,S,R);txt('↑ '+cy.name+', de '+nf.format(cy.min)+' a '+nf.format(top(cy))+(far(cy)?' o más':''),'l',8,2,W-16);
+  txt(nf.format(cx.min),'l',8,Ht-26,80);txt(cx.name+' →','',90,Ht-26,W-180);txt(nf.format(top(cx))+(far(cx)?' o más':''),'r',W-88,Ht-26,80);
+  let k=0,sx=0,sy=0,xx=0,yy=0,xy=0;for(let i=0;i<n;i++){const a=cx.a[i],c=cy.a[i];if(a!==a||c!==c)continue;k++;sx+=a;sy+=c;xx+=a*a;yy+=c*c;xy+=a*c}
+  const r=(k*xy-sx*sy)/Math.sqrt((k*xx-sx*sx)*(k*yy-sy*sy)),q=Math.abs(r);
+  say(q<.1?`«${cx.name}» y «${cy.name}» apenas tienen relación`:`A más «${cx.name}», ${r>0?'más':'menos'} «${cy.name}»`,`${q<.1?'Los puntos no siguen ninguna dirección clara':q<.3?'La relación es débil':q<.6?'La relación es media':'La relación es fuerte'} (correlación ${new Intl.NumberFormat('es-ES',{maximumFractionDigits:2}).format(r)}).${spec.h?' En naranja, '+hotName(spec.h)+'.':''}`);return}
+ const{g,lab}=groups(cx,W<560?5:9),b={x:0,y:28,w:W,h:Ht-28-64},pct=spec.m==='pct',I=Motor.barras(g,lab.length,H,b,pct,X,Y,S),sl=W/lab.length;
+ I.forEach((q,k)=>{if(pct)txt('','top',q.x,2,sl,q.n?pc(q.hot/q.n):'–');txt(pct?n0.format(q.n)+(W<560?'':' filas'):lab[k],'',q.x+2,Ht-(pct?44:60),sl-4,pct?'':n0.format(q.n));if(pct)$('ax').lastChild.style.top=Ht-42+'px',txt(lab[k],'',q.x+2,Ht-60,sl-4)});
+ txt(cx.name,'',0,Ht-20,W);
+ const big=I.map((q,k)=>({...q,k,r:q.n?q.hot/q.n:0})).filter(q=>q.n>=Math.max(20,n*.005));let tot=0;for(const v of H)tot+=v;
+ if(pct&&big.length>1){const s=[...big].sort((a,c)=>c.r-a.r),a=s[0],z=s[s.length-1];
+  say(a.r-z.r<.02?`${hotName(spec.h)} casi no cambia con «${cx.name}»`:`${hotName(spec.h)} llega al ${pc(a.r)} con «${cx.name}: ${lab[a.k]}»`,`Con «${lab[z.k]}» es el ${pc(z.r)}. La media de los ${n0.format(n)} es el ${pc(tot/n)}. Van unidos en tus datos, pero eso no demuestra que uno cause el otro.`)}
+ else{const s=[...I].map((q,k)=>({...q,k})).sort((a,c)=>c.n-a.n);say(`«${cx.name}: ${lab[s[0].k]}» es el grupo más grande, con ${n0.format(s[0].n)} filas`,`Es el ${pc(s[0].n/n)} de ${n0.format(n)}.${spec.h?` En naranja, ${hotName(spec.h)}: ${n0.format(tot)} filas.`:''}`)}}
+let notice=false;function say(h,p){$('h').textContent=h;$('p').textContent=p}
+function show(s){notice=false;spec=s;$('tip').style.display='none';layout();setPts();sync()}
+function sync(){[...$('chips').children].forEach((b,i)=>b.setAttribute('aria-pressed',JSON.stringify(chips[i][1])===JSON.stringify(spec)));if(!spec)return;$('sM').value=spec.m;$('wY').hidden=spec.m!=='rel';$('wY').style.display=spec.m==='rel'?'':'none';$('lX').textContent=spec.m==='rel'?'Eje horizontal':'Repartir por';
+ const op=(e,l,v)=>{e.replaceChildren(...l.map(([k,t])=>new Option(t,k)));e.value=v};op($('sX'),(spec.m==='rel'?nums():T.cols.map((c,i)=>i)).map(i=>[i,T.cols[i].name]),spec.x);op($('sY'),nums().map(i=>[i,T.cols[i].name]),spec.y??'');
+ const L=[['','Nada']];T.cols.forEach((c,i)=>{if(c.kind==='cat')c.vals.slice(0,30).forEach((v,k)=>L.push([i+'|'+k,c.name+': '+v]));else L.push([i+'|0',c.name+': 10 % más alto'])});op($('sH'),L,spec.h?spec.h.c+'|'+spec.h.v:'')}
+function manual(e){let m=$('sM').value,x=+$('sX').value,y=+$('sY').value,h=$('sH').value?{c:+$('sH').value.split('|')[0],v:+$('sH').value.split('|')[1]}:null,N=nums();
+ if(m==='rel'){if(N.length<2){$('note').textContent='Para ver una relación hacen falta dos columnas de números.';return sync()}if(!N.includes(x))x=N[0];if(!N.includes(y)||y===x)y=N.find(i=>i!==x)}
+ if(m==='pct'&&!h){if(e.target.id==='sH')m='num';else h=target()||{c:x===0&&T.cols[1]?1:0,v:0}}
+ if(m!=='rel'&&h&&h.c===x){const f=factor(h);if(m==='pct'&&f>=0)x=f}show(m==='rel'?{m,x,y,h}:{m,x,h})}
+for(const i of['sM','sX','sY','sH'])$(i).addEventListener('change',manual);
+function load(t,isDemo){T=t;demo=isDemo;notice=!isDemo||!calm;A=null;spec=null;R=new Float32Array(T.n);let s=9;for(let i=0;i<T.n;i++){s=(s*1664525+1013904223)>>>0;R[i]=s/4294967296}put('r',R);
+ chips=suggest();$('chips').replaceChildren(...chips.map(([q,sp])=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>{$('q').value='';show(sp)};return b}));
+ $('note').textContent=(isDemo?DEMO:T.msg)+PRIV;clearTimeout(load.t);
+ const go=()=>chips[0]&&show(chips[0][1]);if(calm)go();else{say(`${n0.format(T.n)} ${isDemo?'socios':'filas'}, un punto por cada ${isDemo?'uno':'una'}`,'Cada punto es una fila de la tabla. Ahora se colocan.');layout();setPts();load.t=setTimeout(go,2600)}}
+async function open(f){if(!f)return;notice=true;clearTimeout(load.t);if(/\.(xlsx?|ods|numbers)$/i.test(f.name)){say('Ese archivo es una hoja de cálculo','En Excel elige Archivo, Guardar como y el formato CSV. Después ábrelo aquí.');return}
+ try{const raw=await readCSV(f,p=>say('Leyendo '+f.name,n0.format(Math.min(100,p*100))+' %'));const t=table(raw);t.msg=`${f.name}: ${n0.format(raw.n)} filas${raw.cut?', las primeras del archivo':''}${raw.bad?', '+n0.format(raw.bad)+' con columnas de más o de menos':''}. `;load(t,false)}catch(e){say('No he podido leer ese archivo',e.message)}}
+$('open').onclick=()=>$('file').click();$('file').onchange=e=>{open(e.target.files[0]);e.target.value=''};
+addEventListener('dragover',e=>{e.preventDefault();$('drop').style.display='grid'});addEventListener('dragleave',e=>{if(!e.relatedTarget)$('drop').style.display='none'});addEventListener('drop',e=>{e.preventDefault();$('drop').style.display='none';open(e.dataTransfer.files[0])});
+let busy=false;$('ask').addEventListener('submit',async e=>{e.preventDefault();const q=$('q').value.trim();if(!q||busy)return;clearTimeout(load.t);busy=true;$('go').textContent='Pensando';const mine=T;let s=null;
+ busy=false;$('go').textContent='Preguntar';if(mine!==T)return;s=local(q);
+ if(s)show(s);else notice=true,say('Con estas columnas no puedo responder a eso','Puedes preguntar por: '+T.cols.map(c=>c.name).join(', ')+'.')});
+// cada punto es una fila de verdad: al pasar por encima se ven sus datos
+cv.addEventListener('pointermove',tip);cv.addEventListener('pointerdown',tip);cv.addEventListener('pointerleave',()=>$('tip').style.display='none');
+function tip(e){if(!X||performance.now()-t0<DUR)return;const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;let bi=-1,bd=64;for(let i=0;i<T.n;i++){const d=(X[i]-mx)**2+(Y[i]-my)**2;if(d<bd){bd=d;bi=i}}
+ const t=$('tip');if(bi<0){t.style.display='none';return}t.replaceChildren(...T.raw.names.slice(0,9).map((n,c)=>{const d=document.createElement('div');d.textContent=n+': '+(T.raw.cols[c][bi]||'(vacío)').slice(0,60);return d}));t.style.display='block';
+ t.style.left=Math.max(0,Math.min(W-t.offsetWidth,mx+14))+'px';t.style.top=Math.max(0,Math.min(Ht-t.offsetHeight,my+14))+'px'}
+const ro=new ResizeObserver(()=>{const w=$('stage').clientWidth,h=$('stage').clientHeight;if(w===W&&h===Ht)return;W=w;Ht=h;dpr=Math.min(2,devicePixelRatio||1);cv.width=W*dpr;cv.height=Ht*dpr;if(T){const k=[$('h').textContent,$('p').textContent];layout();if(notice)say(...k);setPts()}else start()});
+
+/* ---------- Datos de ejemplo, inventados ---------- */
+function demoTable(){let s=2027;const r=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296},g=()=>Math.sqrt(-2*Math.log(r()+1e-9))*Math.cos(6.283*r()),pick=(l,w)=>{let x=r();for(let i=0;i<l.length;i++)if((x-=w[i])<0)return l[i];return l[0]};
+ const n=40000,c=[[],[],[],[],[],[],[],[]];for(let i=0;i<n;i++){const plan=pick(['Mensual','Trimestral','Anual'],[.55,.25,.2]),age=Math.round(Math.max(16,Math.min(79,37+g()*13))),vis=Math.round(Math.max(0,Math.min(24,8.5+g()*4.8-(age-37)*.05+(plan==='Anual'?1:0)))),y=pick([2021,2022,2023,2024,2025,2026],[.06,.09,.13,.18,.24,.3]),lo=.9-.42*vis+(plan==='Mensual'?.45:plan==='Anual'?-.9:0),out=r()<1/(1+Math.exp(-lo)),fee=(plan==='Anual'?27:plan==='Trimestral'?33:39)+Math.round(r()*8)+(vis>12?6:0);
+  [String(100001+i),pick(['Sevilla','Málaga','Cádiz','Granada','Córdoba'],[.31,.27,.18,.14,.1]),String(age),plan,`${y}-${String(1+(r()*12|0)).padStart(2,'0')}-${String(1+(r()*28|0)).padStart(2,'0')}`,String(vis),String(fee),out?'Sí':'No'].forEach((v,k)=>c[k].push(v))}
+ return table({names:['Socio','Ciudad','Edad','Plan','Fecha de alta','Visitas al mes','Cuota en euros','Baja'],cols:c,n,sep:','})}
+function start(){load(demoTable(),true)}
+if(!gl)say('Este navegador no puede dibujar los puntos','Hace falta WebGL 2. Prueba con una versión reciente de Chrome, Edge, Firefox o Safari.');else ro.observe($('stage'));
+}
+</script></body></html>

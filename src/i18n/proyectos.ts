@@ -38,6 +38,28 @@ export const slug = (p: Proyecto) =>
 
 export const proyectos: Proyecto[] = [
 	{
+		titulo: 'Dale vida a tu Excel',
+		resumen: {
+			es: 'Pregúntale a tus datos y mira cómo se mueven',
+			en: 'Ask your data a question and watch it move',
+			de: 'Stell deinen Daten eine Frage und sieh, wie sie sich bewegen',
+		},
+		descripcion: {
+			es: 'Cada fila de una tabla es un punto. Haces una pregunta y los puntos se mueven hasta formar la respuesta: qué clientes se dan de baja, qué producto se devuelve más o qué alumnos abandonan. Lee archivos CSV de hasta 300.000 filas en el propio navegador, sin enviarlos a ningún servidor, y dibuja todos los puntos con WebGL.',
+			en: 'Every row of a table is a dot. Ask a question and the dots move until they form the answer: which customers leave, which product gets returned most or which students drop out. It reads CSV files of up to 300,000 rows in the browser itself, without sending them to any server, and draws every dot with WebGL.',
+			de: 'Jede Zeile einer Tabelle ist ein Punkt. Du stellst eine Frage und die Punkte bewegen sich, bis sie die Antwort bilden: welche Kunden kündigen, welches Produkt am häufigsten zurückgeschickt wird oder welche Kursteilnehmer abbrechen. Die App liest CSV-Dateien mit bis zu 300.000 Zeilen direkt im Browser, ohne sie an einen Server zu senden, und zeichnet alle Punkte mit WebGL.',
+		},
+		tecnologias: ['JavaScript', 'WebGL 2', 'HTML5', 'CSS3'],
+		imagen: '/images/projects/dale-vida-a-tu-excel.webp',
+		alt: {
+			es: 'Dale vida a tu Excel: miles de puntos forman un gráfico de bajas según las visitas',
+			en: 'Dale vida a tu Excel: thousands of dots form a chart of cancellations by number of visits',
+			de: 'Dale vida a tu Excel: Tausende Punkte bilden ein Diagramm der Kündigungen nach Anzahl der Besuche',
+		},
+		web: 'https://www.alexrmera.com/excel',
+		github: 'https://github.com/Meerita4/dale-vida-a-tu-excel',
+	},
+	{
 		titulo: 'Hermandad de Santa Ángela',
 		resumen: {
 			es: 'Web oficial y panel de gestión',
